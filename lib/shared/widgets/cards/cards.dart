@@ -17,14 +17,12 @@ class VilioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Card(
-      child: Padding(padding: padding, child: child),
-    );
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(VilioRadius.card),
-      child: content,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }
