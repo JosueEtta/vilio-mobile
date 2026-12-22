@@ -93,4 +93,99 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('card renders child and responds to tap', (t) async {
+    var taps = 0;
+    await t.pumpWidget(
+      host(
+        VilioCard(
+          onTap: () => taps++,
+          child: const Text('Card content'),
+        ),
+      ),
+    );
+    expect(find.text('Card content'), findsOneWidget);
+    await t.tap(find.text('Card content'));
+    expect(taps, 1);
+  });
+
+  testWidgets('section header action responds to tap', (t) async {
+    var taps = 0;
+    await t.pumpWidget(
+      host(
+        VilioSectionHeader(
+          title: 'Featured',
+          actionLabel: 'See all',
+          onAction: () => taps++,
+        ),
+      ),
+    );
+    await t.tap(find.text('See all'));
+    expect(taps, 1);
+  });
+
+  testWidgets('empty state displays message and action', (t) async {
+    var taps = 0;
+    await t.pumpWidget(
+      host(
+        VilioEmptyState(
+          title: 'Nothing here',
+          message: 'Your library is empty.',
+          actionLabel: 'Explore',
+          onAction: () => taps++,
+        ),
+      ),
+    );
+    expect(find.text('Your library is empty.'), findsOneWidget);
+    await t.tap(find.text('Explore'));
+    expect(taps, 1);
+  });
+
+  testWidgets('error state invokes retry callback', (t) async {
+    var retries = 0;
+    await t.pumpWidget(
+      host(
+        VilioErrorState(
+          title: 'Could not load',
+          message: 'Check your connection.',
+          onRetry: () => retries++,
+        ),
+      ),
+    );
+    await t.tap(find.text('Try again'));
+    expect(retries, 1);
+  });
+
+  testWidgets('loading indicator shows accessible loading label', (t) async {
+    await t.pumpWidget(
+      host(const VilioLoadingIndicator(message: 'Loading books')),
+    );
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.text('Loading books'), findsOneWidget);
+  });
+
+  testWidgets('bottom navigation reports selected destination', (t) async {
+    var selected = -1;
+    await t.pumpWidget(
+      host(
+        VilioBottomNavigation(
+          currentIndex: 0,
+          onDestinationSelected: (index) => selected = index,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search),
+              label: 'Explore',
+            ),
+          ],
+        ),
+      ),
+    );
+    await t.tap(find.text('Explore'));
+    expect(selected, 1);
+  });
+
 }
