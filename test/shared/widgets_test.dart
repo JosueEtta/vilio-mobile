@@ -3,6 +3,9 @@ import 'package:frontend/core/theme/theme.dart';
 import 'package:frontend/shared/widgets/buttons/buttons.dart';
 import 'package:frontend/shared/widgets/chips/chips.dart';
 import 'package:frontend/shared/widgets/forms/forms.dart';
+import 'package:frontend/shared/widgets/cards/cards.dart';
+import 'package:frontend/shared/widgets/navigation/navigation.dart';
+import 'package:frontend/shared/widgets/feedback/feedback.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget host(Widget child) => MaterialApp(
