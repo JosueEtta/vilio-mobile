@@ -52,12 +52,17 @@ class VilioEmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: VilioIconSize.xxl, color: VilioColors.textMuted),
           const SizedBox(height: VilioSpacing.lg),
-          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: VilioSpacing.xs),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VilioColors.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: VilioColors.textMuted),
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: VilioSpacing.lg),
@@ -91,14 +96,23 @@ class VilioErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline, size: VilioIconSize.xxl, color: VilioColors.error),
+          const Icon(
+            Icons.error_outline,
+            size: VilioIconSize.xxl,
+            color: VilioColors.error,
+          ),
           const SizedBox(height: VilioSpacing.lg),
-          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: VilioSpacing.xs),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VilioColors.textMuted),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: VilioColors.textMuted),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: VilioSpacing.lg),

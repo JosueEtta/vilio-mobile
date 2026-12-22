@@ -97,12 +97,7 @@ void main() {
   testWidgets('card renders child and responds to tap', (t) async {
     var taps = 0;
     await t.pumpWidget(
-      host(
-        VilioCard(
-          onTap: () => taps++,
-          child: const Text('Card content'),
-        ),
-      ),
+      host(VilioCard(onTap: () => taps++, child: const Text('Card content'))),
     );
     expect(find.text('Card content'), findsOneWidget);
     await t.tap(find.text('Card content'));
@@ -176,10 +171,7 @@ void main() {
               icon: Icon(Icons.home_outlined),
               label: 'Home',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.search),
-              label: 'Explore',
-            ),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
           ],
         ),
       ),
@@ -187,5 +179,4 @@ void main() {
     await t.tap(find.text('Explore'));
     expect(selected, 1);
   });
-
 }

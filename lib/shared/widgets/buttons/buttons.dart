@@ -118,10 +118,7 @@ class VilioSecondaryButton extends VilioOutlinedButton {
     required super.label,
     required super.onPressed,
     super.icon,
-  }) : super(
-         foreground: VilioColors.primary,
-         borderColor: VilioColors.primary,
-       );
+  }) : super(foreground: VilioColors.primary, borderColor: VilioColors.primary);
 }
 
 /// Borderless green text action.

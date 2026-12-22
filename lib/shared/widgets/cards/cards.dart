@@ -75,7 +75,9 @@ class VilioStatCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ),
             if (icon != null)
               Icon(icon, size: VilioIconSize.md, color: VilioColors.textMuted),
           ],
