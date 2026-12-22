@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/config/app_config.dart';
 
 class VilioApp extends StatelessWidget {
-  const VilioApp({
-    required this.config,
-    super.key,
-  });
+  const VilioApp({required this.config, super.key});
 
   final AppConfig config;
 
@@ -25,10 +22,7 @@ class VilioApp extends StatelessWidget {
 }
 
 class VilioHomePage extends StatefulWidget {
-  const VilioHomePage({
-    required this.config,
-    super.key,
-  });
+  const VilioHomePage({required this.config, super.key});
 
   final AppConfig config;
 
@@ -46,9 +40,7 @@ class _VilioHomePageState extends State<VilioHomePage> {
         : 'Development';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Vilio'),
-      ),
+      appBar: AppBar(title: const Text('Vilio')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
