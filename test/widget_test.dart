@@ -3,11 +3,13 @@ import 'package:frontend/app.dart';
 import 'package:frontend/core/config/app_config.dart';
 
 void main() {
-  testWidgets('development app displays its environment', (tester) async {
+  testWidgets('development app opens the Home destination', (tester) async {
     await tester.pumpWidget(const VilioApp(config: AppConfig.development));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Vilio'), findsOneWidget);
-    expect(find.text('Environment: Development'), findsOneWidget);
-    expect(find.text('http://10.0.2.2:8000/api/'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Account'), findsOneWidget);
   });
 }
