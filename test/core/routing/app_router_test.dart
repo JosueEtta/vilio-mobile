@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/routing/app_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +74,7 @@ void main() {
 
     expectAppBarTitle('Page not found');
   });
+
   testWidgets('opens and closes the modal route with its Close button', (
     tester,
   ) async {
@@ -119,5 +121,49 @@ void main() {
 
     expect(find.text('Modal example'), findsNothing);
     expectAppBarTitle('Home');
+  });
+
+  testWidgets('redirects signed-out users from protected routes', (
+    tester,
+  ) async {
+    final authState = ValueNotifier<bool>(false);
+    final router = createAppRouter(isAuthenticated: authState);
+    addTearDown(router.dispose);
+    addTearDown(authState.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    router.go(AppRoutes.protectedExample);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Sign-in placeholder'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Protected example'), findsNothing);
+  });
+
+  testWidgets('allows signed-in users to open protected routes', (
+    tester,
+  ) async {
+    final authState = ValueNotifier<bool>(true);
+    final router = createAppRouter(isAuthenticated: authState);
+    addTearDown(router.dispose);
+    addTearDown(authState.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    router.go(AppRoutes.protectedExample);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Protected example'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Sign-in placeholder'), findsNothing);
   });
 }
