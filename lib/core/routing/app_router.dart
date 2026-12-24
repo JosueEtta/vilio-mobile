@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 // Use material_ui as the project's Material component library.
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/splash/splash_screen.dart';
 import '../../shared/widgets/vilio_widgets.dart';
 
 /// Application route paths.
 abstract final class AppRoutes {
+  static const splash = '/splash';
   static const home = '/home';
   static const explore = '/explore';
   static const library = '/library';
@@ -30,7 +32,7 @@ GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     refreshListenable: isAuthenticated,
     redirect: (context, state) {
       final isProtectedRoute =
@@ -43,6 +45,15 @@ GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
       return null;
     },
     routes: [
+      // Startup screen. It checks the current authentication state before routing.
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) {
+          return SplashScreen(
+            checkAuthentication: () async => isAuthenticated.value,
+          );
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return VilioNavigationShell(navigationShell: navigationShell);
