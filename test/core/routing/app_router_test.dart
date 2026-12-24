@@ -9,10 +9,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  void expectAppBarTitle(String title) {
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text(title),
+      ),
+      findsOneWidget,
+    );
+  }
+
   testWidgets('starts on the Home destination', (tester) async {
     await pumpRouter(tester);
 
-    expect(find.text('Home'), findsOneWidget);
+    expectAppBarTitle('Home');
   });
 
   testWidgets('switches between all main destinations', (tester) async {
@@ -20,19 +30,19 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.explore_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Explore'), findsOneWidget);
+    expectAppBarTitle('Explore');
 
     await tester.tap(find.byIcon(Icons.library_books_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Library'), findsOneWidget);
+    expectAppBarTitle('Library');
 
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
-    expect(find.text('Account'), findsOneWidget);
+    expectAppBarTitle('Account');
 
     await tester.tap(find.byIcon(Icons.home_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('Home'), findsOneWidget);
+    expectAppBarTitle('Home');
   });
 
   testWidgets('opens a book details route', (tester) async {
@@ -41,7 +51,7 @@ void main() {
     appRouter.go('/explore/book/123');
     await tester.pumpAndSettle();
 
-    expect(find.text('Book Details: 123'), findsOneWidget);
+    expectAppBarTitle('Book Details: 123');
   });
 
   testWidgets('returns from book details to Explore with back navigation', (
@@ -55,7 +65,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore'), findsOneWidget);
+    expectAppBarTitle('Explore');
   });
 
   testWidgets('shows a safe fallback for an unknown route', (tester) async {
@@ -64,6 +74,6 @@ void main() {
     appRouter.go('/this-route-does-not-exist');
     await tester.pumpAndSettle();
 
-    expect(find.text('Page not found'), findsOneWidget);
+    expectAppBarTitle('Page not found');
   });
 }
