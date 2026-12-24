@@ -73,4 +73,52 @@ void main() {
 
     expectAppBarTitle('Page not found');
   });
+  testWidgets('opens and closes the modal route with its Close button', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    appRouter.push(AppRoutes.sampleModal);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modal example'), findsOneWidget);
+    expect(find.text('This is an example modal route.'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modal example'), findsNothing);
+    expectAppBarTitle('Home');
+  });
+
+  testWidgets('dismisses the modal route with back navigation', (tester) async {
+    await pumpRouter(tester);
+
+    appRouter.push(AppRoutes.sampleModal);
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modal example'), findsNothing);
+    expectAppBarTitle('Home');
+  });
+
+  testWidgets('dismisses the modal route when tapping outside it', (
+    tester,
+  ) async {
+    await pumpRouter(tester);
+
+    appRouter.push(AppRoutes.sampleModal);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modal example'), findsOneWidget);
+
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Modal example'), findsNothing);
+    expectAppBarTitle('Home');
+  });
+
 }
