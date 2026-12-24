@@ -120,5 +120,4 @@ void main() {
     expect(find.text('Modal example'), findsNothing);
     expectAppBarTitle('Home');
   });
-
 }
