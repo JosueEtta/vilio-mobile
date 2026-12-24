@@ -24,13 +24,13 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   static const _homeRoute = '/home';
   static const _signInRoute = '/sign-in-placeholder';
-  static const _loadingDuration = Duration(milliseconds: 2400);
+  static const _pulseDuration = Duration(milliseconds: 900);
   static const _minimumDuration = Duration(milliseconds: 2600);
   static const _linkDelay = Duration(milliseconds: 3400);
   static const _linkFade = Duration(milliseconds: 300);
   static const _authTimeout = Duration(seconds: 8);
 
-  late final AnimationController _loading;
+  late final AnimationController _pulse;
   late final Timer _minimumTimer;
   late final Timer _linkTimer;
   late final Timer _timeoutTimer;
@@ -45,8 +45,8 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    _loading = AnimationController(vsync: this, duration: _loadingDuration)
-      ..forward();
+    _pulse = AnimationController(vsync: this, duration: _pulseDuration)
+      ..repeat(reverse: true);
 
     _minimumTimer = Timer(_minimumDuration, () {
       _minimumElapsed = true;
@@ -114,7 +114,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _cancelTimers();
-    _loading.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -181,17 +181,37 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: VilioSpacing.section),
-                    SizedBox(
-                      width: 160,
-                      child: AnimatedBuilder(
-                        animation: _loading,
-                        builder: (context, _) => LinearProgressIndicator(
-                          value: _loading.value,
-                          minHeight: 4,
-                          borderRadius: BorderRadius.circular(2),
-                          color: VilioColors.primary,
-                          backgroundColor: VilioColors.border,
-                          semanticsLabel: 'Loading Vilio',
+                    AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, child) {
+                        final scale = 0.96 + (_pulse.value * 0.08);
+
+                        return Transform.scale(
+                          scale: scale,
+                          child: child,
+                        );
+                      },
+                      child: Semantics(
+                        label: 'Vilio is loading',
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: CustomPaint(
+                                painter: _VilioLogoIconPainter(),
+                              ),
+                            ),
+                            const SizedBox(width: VilioSpacing.sm),
+                            Text(
+                              'Vilio',
+                              style: textTheme.titleLarge?.copyWith(
+                                color: VilioColors.primary,
+                                fontWeight: VilioTypography.semiBold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -220,4 +240,68 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
   }
+}
+
+
+/// Draws the Vilio app icon using the same shapes and colours as
+/// assets/icons/vilio-green-app-icon.svg.
+class _VilioLogoIconPainter extends CustomPainter {
+  const _VilioLogoIconPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 512;
+
+    canvas.save();
+    canvas.scale(scale);
+
+    final backgroundPaint = Paint()..color = const Color(0xFF218653);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 512, 512),
+        const Radius.circular(112),
+      ),
+      backgroundPaint,
+    );
+
+    canvas.save();
+    canvas.translate(228, 228);
+    canvas.scale(3);
+
+    final leftPage = Path()
+      ..moveTo(12, 28)
+      ..quadraticBezierTo(35, 21, 58, 36)
+      ..lineTo(58, 91)
+      ..quadraticBezierTo(35, 77, 12, 82)
+      ..close();
+    canvas.drawPath(leftPage, Paint()..color = const Color(0xFFFFFFFF));
+
+    final rightPage = Path()
+      ..moveTo(108, 28)
+      ..quadraticBezierTo(85, 21, 62, 36)
+      ..lineTo(62, 91)
+      ..quadraticBezierTo(85, 77, 108, 82)
+      ..close();
+    canvas.drawPath(rightPage, Paint()..color = const Color(0xFFBFE5CF));
+
+    final bookOutline = Path()
+      ..moveTo(6, 89)
+      ..quadraticBezierTo(34, 85, 60, 99)
+      ..quadraticBezierTo(86, 85, 114, 89);
+    canvas.drawPath(
+      bookOutline,
+      Paint()
+        ..color = const Color(0xFFE5F4EA)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _VilioLogoIconPainter oldDelegate) => false;
 }
