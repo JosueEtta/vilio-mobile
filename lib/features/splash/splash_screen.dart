@@ -58,10 +58,7 @@ class _SplashScreenState extends State<SplashScreen>
       setState(() => _showLink = true);
     });
 
-    _timeoutTimer = Timer(
-      _authTimeout,
-      () => _goOnce(_signInRoute),
-    );
+    _timeoutTimer = Timer(_authTimeout, () => _goOnce(_signInRoute));
 
     // Authentication is checked asynchronously while the splash UI animates.
     unawaited(_checkAuthentication());
@@ -86,9 +83,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
   }
 
-  String get _destination => _isSignedIn == true
-      ? _homeRoute
-      : _signInRoute;
+  String get _destination => _isSignedIn == true ? _homeRoute : _signInRoute;
 
   void _navigateIfReady() {
     if (_minimumElapsed && _isSignedIn != null) {
