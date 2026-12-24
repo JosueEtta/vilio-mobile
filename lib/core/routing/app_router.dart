@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart' hide NavigationDestination;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Scaffold;
+import 'package:material_ui/material_ui.dart' hide Scaffold, Icons;
 
 import '../../shared/widgets/vilio_widgets.dart';
 
