@@ -97,7 +97,7 @@ void main() {
     appRouter.push(AppRoutes.sampleModal);
     await tester.pumpAndSettle();
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     expect(find.text('Modal example'), findsNothing);
