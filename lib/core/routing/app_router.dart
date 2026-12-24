@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const explore = '/explore';
   static const library = '/library';
   static const account = '/account';
+  static const sampleModal = '/sample-modal';
 
   static const bookDetails = 'book/:bookId';
 }
@@ -94,6 +95,34 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    // A root-level modal route displayed above the active navigation branch.
+    GoRoute(
+      path: AppRoutes.sampleModal,
+      parentNavigatorKey: _rootNavigatorKey,
+      pageBuilder: (context, state) {
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          opaque: false,
+          barrierDismissible: true,
+          barrierColor: Colors.black54,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: Center(
+            child: AlertDialog(
+              title: const Text('Modal example'),
+              content: const Text('This is an example modal route.'),
+              actions: [
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     ),
   ],
   errorBuilder: (context, state) {
