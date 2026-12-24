@@ -265,7 +265,7 @@ class _VilioLogoIconPainter extends CustomPainter {
     );
 
     canvas.save();
-    canvas.translate(228, 228);
+    canvas.translate(76, 76);
     canvas.scale(3);
 
     final leftPage = Path()
