@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart' hide NavigationDestination;
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' hide Scaffold, Icons;
+// Use material_ui as the project's Material component library.
+import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/vilio_widgets.dart';
 
@@ -116,8 +116,6 @@ class VilioNavigationShell extends StatelessWidget {
         onDestinationSelected: (index) {
           navigationShell.goBranch(index);
         },
-        // Hide Flutter's NavigationDestination import above so this unqualified
-        // name resolves to material_ui's type, matching VilioBottomNavigation.
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
