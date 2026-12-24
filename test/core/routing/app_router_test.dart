@@ -59,7 +59,7 @@ void main() {
     appRouter.go('/explore/book/123');
     await tester.pumpAndSettle();
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     expectAppBarTitle('Explore');
