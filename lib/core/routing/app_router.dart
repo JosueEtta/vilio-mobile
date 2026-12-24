@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' as material_ui;
@@ -30,9 +29,7 @@ final GoRouter appRouter = GoRouter(
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
-        return VilioNavigationShell(
-          navigationShell: navigationShell,
-        );
+        return VilioNavigationShell(navigationShell: navigationShell);
       },
       branches: [
         // Home branch.
@@ -63,9 +60,7 @@ final GoRouter appRouter = GoRouter(
                   builder: (context, state) {
                     final bookId = state.pathParameters['bookId']!;
 
-                    return _PlaceholderScreen(
-                      title: 'Book Details: $bookId',
-                    );
+                    return _PlaceholderScreen(title: 'Book Details: $bookId');
                   },
                 ),
               ],
@@ -102,18 +97,13 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
   errorBuilder: (context, state) {
-    return const _PlaceholderScreen(
-      title: 'Page not found',
-    );
+    return const _PlaceholderScreen(title: 'Page not found');
   },
 );
 
 /// Main application shell containing the bottom navigation.
 class VilioNavigationShell extends StatelessWidget {
-  const VilioNavigationShell({
-    required this.navigationShell,
-    super.key,
-  });
+  const VilioNavigationShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
@@ -157,9 +147,7 @@ class VilioNavigationShell extends StatelessWidget {
 
 /// Temporary screen used until the actual feature screens are implemented.
 class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({
-    required this.title,
-  });
+  const _PlaceholderScreen({required this.title});
 
   final String title;
 
@@ -167,9 +155,7 @@ class _PlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: VilioAppBar(title: title),
-      body: Center(
-        child: Text(title),
-      ),
+      body: Center(child: Text(title)),
     );
   }
 }
