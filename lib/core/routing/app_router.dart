@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
 
 import '../../shared/widgets/vilio_widgets.dart';
 
@@ -125,23 +126,25 @@ class VilioNavigationShell extends StatelessWidget {
         onDestinationSelected: (index) {
           navigationShell.goBranch(index);
         },
+        // Deliberately use material_ui's NavigationDestination to match the
+        // NavigationBar type used by VilioBottomNavigation and avoid a type conflict.
         destinations: const [
-          NavigationDestination(
+          material_ui.NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          NavigationDestination(
+          material_ui.NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore),
             label: 'Explore',
           ),
-          NavigationDestination(
+          material_ui.NavigationDestination(
             icon: Icon(Icons.library_books_outlined),
             selectedIcon: Icon(Icons.library_books),
             label: 'Library',
           ),
-          NavigationDestination(
+          material_ui.NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: 'Account',
