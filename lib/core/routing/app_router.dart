@@ -21,9 +21,7 @@ abstract final class AppRoutes {
 /// Creates the application router with an injectable authentication state.
 ///
 /// The real authentication feature can provide its signed-in state later.
-GoRouter createAppRouter({
-  required ValueListenable<bool> isAuthenticated,
-}) {
+GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   final homeNavigatorKey = GlobalKey<NavigatorState>();
   final exploreNavigatorKey = GlobalKey<NavigatorState>();
@@ -78,9 +76,7 @@ GoRouter createAppRouter({
                     builder: (context, state) {
                       final bookId = state.pathParameters['bookId']!;
 
-                      return _PlaceholderScreen(
-                        title: 'Book Details: $bookId',
-                      );
+                      return _PlaceholderScreen(title: 'Book Details: $bookId');
                     },
                   ),
                 ],
@@ -125,14 +121,10 @@ GoRouter createAppRouter({
             opaque: false,
             barrierDismissible: true,
             barrierColor: Colors.black54,
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             child: Center(
               child: AlertDialog(
                 title: const Text('Modal example'),
