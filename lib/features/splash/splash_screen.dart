@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/routing/app_router.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/vilio_widgets.dart';
 
@@ -23,6 +22,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
+  static const _homeRoute = '/home';
+  static const _signInRoute = '/sign-in-placeholder';
   static const _loadingDuration = Duration(milliseconds: 2400);
   static const _minimumDuration = Duration(milliseconds: 2600);
   static const _linkDelay = Duration(milliseconds: 3400);
@@ -59,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _timeoutTimer = Timer(
       _authTimeout,
-      () => _goOnce(AppRoutes.signInPlaceholder),
+      () => _goOnce(_signInRoute),
     );
 
     // Authentication is checked asynchronously while the splash UI animates.
@@ -86,8 +87,8 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   String get _destination => _isSignedIn == true
-      ? AppRoutes.home
-      : AppRoutes.signInPlaceholder;
+      ? _homeRoute
+      : _signInRoute;
 
   void _navigateIfReady() {
     if (_minimumElapsed && _isSignedIn != null) {
