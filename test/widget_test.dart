@@ -4,9 +4,7 @@ import 'package:frontend/core/config/app_config.dart';
 
 void main() {
   testWidgets('development app starts with the splash screen', (tester) async {
-    await tester.pumpWidget(
-      const VilioApp(config: AppConfig.development),
-    );
+    await tester.pumpWidget(const VilioApp(config: AppConfig.development));
 
     expect(find.text('Welcome to Vilio'), findsOneWidget);
   });
