@@ -10,10 +10,7 @@ void main() {
 
     // The current page title must be in the AppBar.
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Home'),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text('Home')),
       findsOneWidget,
     );
 
@@ -21,10 +18,7 @@ void main() {
     final navigationBar = find.byType(NavigationBar);
     for (final destination in ['Home', 'Explore', 'Library', 'Account']) {
       expect(
-        find.descendant(
-          of: navigationBar,
-          matching: find.text(destination),
-        ),
+        find.descendant(of: navigationBar, matching: find.text(destination)),
         findsOneWidget,
       );
     }

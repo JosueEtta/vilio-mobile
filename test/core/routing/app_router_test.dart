@@ -11,10 +11,7 @@ void main() {
 
   void expectAppBarTitle(String title) {
     expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text(title),
-      ),
+      find.descendant(of: find.byType(AppBar), matching: find.text(title)),
       findsOneWidget,
     );
   }
