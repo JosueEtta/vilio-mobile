@@ -44,6 +44,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/vilio_splash.png
+    - assets/icons/vilio-green-app-icon.svg
   fonts:
     - family: Inter
       fonts:
