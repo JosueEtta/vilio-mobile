@@ -81,7 +81,8 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const _PlaceholderScreen(title: 'Home'),
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Home'),
               ),
             ],
           ),
@@ -90,7 +91,8 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) => const _PlaceholderScreen(title: 'Explore'),
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Explore'),
                 routes: [
                   GoRoute(
                     path: AppRoutes.bookDetails,
@@ -108,7 +110,8 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.library,
-                builder: (context, state) => const _PlaceholderScreen(title: 'Library'),
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Library'),
               ),
             ],
           ),
@@ -117,7 +120,8 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.account,
-                builder: (context, state) => const _PlaceholderScreen(title: 'Account'),
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Account'),
               ),
             ],
           ),
@@ -138,7 +142,10 @@ GoRouter createAppRouter({
               title: const Text('Modal example'),
               content: const Text('This is an example modal route.'),
               actions: [
-                TextButton(onPressed: () => context.pop(), child: const Text('Close')),
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Close'),
+                ),
               ],
             ),
           ),
@@ -146,7 +153,8 @@ GoRouter createAppRouter({
       ),
       GoRoute(
         path: AppRoutes.protectedExample,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Protected example'),
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Protected example'),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -165,7 +173,8 @@ GoRouter createAppRouter({
         path: AppRoutes.register,
         builder: (context, state) => RegistrationScreen(
           repository: repository,
-          onRegistered: (email) => context.go(AppRoutes.verifyEmail, extra: email),
+          onRegistered: (email) =>
+              context.go(AppRoutes.verifyEmail, extra: email),
           onSignedIn: () {
             onSignedIn?.call();
             context.go(AppRoutes.home);
@@ -179,7 +188,8 @@ GoRouter createAppRouter({
           repository: repository,
           email: state.extra as String?,
           token: state.uri.queryParameters['token'],
-          link: VerificationLink.values.asNameMap()[state.uri.queryParameters['state']],
+          link: VerificationLink.values
+              .asNameMap()[state.uri.queryParameters['state']],
           onLogIn: () => context.go(AppRoutes.login),
         ),
       ),
@@ -194,13 +204,15 @@ GoRouter createAppRouter({
         path: AppRoutes.resetPassword,
         builder: (context, state) => ResetPasswordScreen(
           repository: repository,
-          linkStatus: AuthStatus.values.asNameMap()[state.uri.queryParameters['state']],
+          linkStatus: AuthStatus.values
+              .asNameMap()[state.uri.queryParameters['state']],
           onLogIn: () => context.go(AppRoutes.login),
           onRequestNewLink: () => context.go(AppRoutes.forgotPassword),
         ),
       ),
     ],
-    errorBuilder: (context, state) => const _PlaceholderScreen(title: 'Page not found'),
+    errorBuilder: (context, state) =>
+        const _PlaceholderScreen(title: 'Page not found'),
   );
 }
 
@@ -222,10 +234,26 @@ class VilioNavigationShell extends StatelessWidget {
       currentIndex: navigationShell.currentIndex,
       onDestinationSelected: navigationShell.goBranch,
       destinations: const [
-        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Explore'),
-        NavigationDestination(icon: Icon(Icons.library_books_outlined), selectedIcon: Icon(Icons.library_books), label: 'Library'),
-        NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Account'),
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.explore_outlined),
+          selectedIcon: Icon(Icons.explore),
+          label: 'Explore',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.library_books_outlined),
+          selectedIcon: Icon(Icons.library_books),
+          label: 'Library',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: 'Account',
+        ),
       ],
     ),
   );

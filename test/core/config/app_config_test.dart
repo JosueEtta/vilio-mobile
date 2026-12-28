@@ -7,10 +7,7 @@ void main() {
       expect(AppConfig.development.environment, AppEnvironment.development);
       expect(
         AppConfig.development.apiBaseUrl,
-        anyOf(
-          'http://10.0.2.2:8000/api/',
-          startsWith('http://'),
-        ),
+        anyOf('http://10.0.2.2:8000/api/', startsWith('http://')),
       );
       expect(AppConfig.development.isProduction, isFalse);
     });

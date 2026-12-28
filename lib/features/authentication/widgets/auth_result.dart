@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
-import '../../../shared/widgets/vilio_widgets.dart';
 
 /// Icon, title and explanation shown when a step is finished or has failed.
 class AuthResultMessage extends StatelessWidget {

@@ -13,9 +13,9 @@ class ApiAuthRepository implements AuthRepository {
     required String apiBaseUrl,
     http.Client? client,
     FlutterSecureStorage? storage,
-  })  : _client = client ?? http.Client(),
-        _storage = storage ?? const FlutterSecureStorage(),
-        _baseUri = _normaliseBaseUri(apiBaseUrl);
+  }) : _client = client ?? http.Client(),
+       _storage = storage ?? const FlutterSecureStorage(),
+       _baseUri = _normaliseBaseUri(apiBaseUrl);
 
   static const _accessTokenKey = 'vilio_access_token';
   static const _refreshTokenKey = 'vilio_refresh_token';
@@ -30,7 +30,11 @@ class ApiAuthRepository implements AuthRepository {
     final withTrailingSlash = trimmed.endsWith('/') ? trimmed : '$trimmed/';
     final uri = Uri.tryParse(withTrailingSlash);
     if (uri == null || !uri.hasAuthority || uri.host.isEmpty) {
-      throw ArgumentError.value(value, 'apiBaseUrl', 'A valid absolute API URL is required.');
+      throw ArgumentError.value(
+        value,
+        'apiBaseUrl',
+        'A valid absolute API URL is required.',
+      );
     }
     return uri;
   }
@@ -91,14 +95,14 @@ class ApiAuthRepository implements AuthRepository {
 
   bool _isSuccess(Map<String, dynamic> body) => body['status'] == 'success';
 
-  Future<http.Response> _post(
-    String path, {
-    Map<String, dynamic>? body,
-  }) {
+  Future<http.Response> _post(String path, {Map<String, dynamic>? body}) {
     return _client
         .post(
           _endpoint(path),
-          headers: const {'Content-Type': 'application/json', 'Accept': 'application/json'},
+          headers: const {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
           body: jsonEncode(body ?? <String, dynamic>{}),
         )
         .timeout(_requestTimeout);
@@ -122,10 +126,10 @@ class ApiAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
-      final response = await _post('auth/login/', body: {
-        'email': email.trim(),
-        'password': password,
-      });
+      final response = await _post(
+        'auth/login/',
+        body: {'email': email.trim(), 'password': password},
+      );
       final body = _decode(response);
       if (!_isSuccess(body)) return _failureResult(body);
 
@@ -140,7 +144,9 @@ class ApiAuthRepository implements AuthRepository {
       await _storage.write(key: _refreshTokenKey, value: refresh);
       return const AuthResult(AuthStatus.success);
     } catch (error) {
-      if (_isNetworkError(error)) return const AuthResult(AuthStatus.networkError);
+      if (_isNetworkError(error)) {
+        return const AuthResult(AuthStatus.networkError);
+      }
       rethrow;
     }
   }
@@ -151,7 +157,10 @@ class ApiAuthRepository implements AuthRepository {
     if (refresh == null || refresh.isEmpty) return false;
 
     try {
-      final response = await _post('auth/token/refresh/', body: {'refresh': refresh});
+      final response = await _post(
+        'auth/token/refresh/',
+        body: {'refresh': refresh},
+      );
       final body = _decode(response);
       if (!_isSuccess(body)) {
         await logout();
@@ -194,18 +203,23 @@ class ApiAuthRepository implements AuthRepository {
     required String password,
   }) async {
     try {
-      final response = await _post('auth/register/', body: {
-        'first_name': firstName.trim(),
-        'last_name': lastName.trim(),
-        'email': email.trim(),
-        'password': password,
-      });
+      final response = await _post(
+        'auth/register/',
+        body: {
+          'first_name': firstName.trim(),
+          'last_name': lastName.trim(),
+          'email': email.trim(),
+          'password': password,
+        },
+      );
       final body = _decode(response);
       return _isSuccess(body)
           ? const AuthResult(AuthStatus.success)
           : _failureResult(body);
     } catch (error) {
-      if (_isNetworkError(error)) return const AuthResult(AuthStatus.networkError);
+      if (_isNetworkError(error)) {
+        return const AuthResult(AuthStatus.networkError);
+      }
       rethrow;
     }
   }
@@ -214,15 +228,18 @@ class ApiAuthRepository implements AuthRepository {
   Future<AuthResult> resendVerification(String email) async {
     if (email.trim().isEmpty) return const AuthResult(AuthStatus.failure);
     try {
-      final response = await _post('auth/resend-verification/', body: {
-        'email': email.trim(),
-      });
+      final response = await _post(
+        'auth/resend-verification/',
+        body: {'email': email.trim()},
+      );
       final body = _decode(response);
       return _isSuccess(body)
           ? const AuthResult(AuthStatus.success)
           : _failureResult(body);
     } catch (error) {
-      if (_isNetworkError(error)) return const AuthResult(AuthStatus.networkError);
+      if (_isNetworkError(error)) {
+        return const AuthResult(AuthStatus.networkError);
+      }
       rethrow;
     }
   }
@@ -230,13 +247,18 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<AuthResult> verifyEmail(String token) async {
     try {
-      final response = await _get('auth/verify-email/', query: {'token': token});
+      final response = await _get(
+        'auth/verify-email/',
+        query: {'token': token},
+      );
       final body = _decode(response);
       return _isSuccess(body)
           ? const AuthResult(AuthStatus.success)
           : _failureResult(body);
     } catch (error) {
-      if (_isNetworkError(error)) return const AuthResult(AuthStatus.networkError);
+      if (_isNetworkError(error)) {
+        return const AuthResult(AuthStatus.networkError);
+      }
       rethrow;
     }
   }

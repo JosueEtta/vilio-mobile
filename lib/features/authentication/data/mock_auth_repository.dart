@@ -29,10 +29,12 @@ class MockAuthRepository implements AuthRepository {
     final now = DateTime.now();
     final lockedUntil = _lockedUntil;
     if (lockedUntil != null && now.isBefore(lockedUntil)) {
-      return _respond(AuthResult(
-        AuthStatus.lockedOut,
-        retryAfter: lockedUntil.difference(now),
-      ));
+      return _respond(
+        AuthResult(
+          AuthStatus.lockedOut,
+          retryAfter: lockedUntil.difference(now),
+        ),
+      );
     }
     if (outcome == AuthStatus.invalidCredentials) {
       _failedLogins++;
@@ -42,10 +44,9 @@ class MockAuthRepository implements AuthRepository {
     if (_failedLogins >= maxAttempts) {
       _failedLogins = 0;
       _lockedUntil = now.add(lockDuration);
-      return _respond(const AuthResult(
-        AuthStatus.lockedOut,
-        retryAfter: lockDuration,
-      ));
+      return _respond(
+        const AuthResult(AuthStatus.lockedOut, retryAfter: lockDuration),
+      );
     }
     return _respond();
   }

@@ -45,9 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
     });
 
     try {
-      final signedIn = await widget
-          .checkAuthentication()
-          .timeout(_authTimeout);
+      final signedIn = await widget.checkAuthentication().timeout(_authTimeout);
       if (!mounted || _hasNavigated) return;
 
       _hasNavigated = true;

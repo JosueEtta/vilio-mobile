@@ -139,9 +139,7 @@ void main() {
     expect(find.text('Protected example'), findsNothing);
   });
 
-  testWidgets('redirects signed-out users from every main tab', (
-    tester,
-  ) async {
+  testWidgets('redirects signed-out users from every main tab', (tester) async {
     final authState = ValueNotifier<bool>(false);
     final router = createAppRouter(isAuthenticated: authState);
     addTearDown(router.dispose);
