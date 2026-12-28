@@ -64,7 +64,11 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => SplashScreen(
-          checkAuthentication: repository.restoreSession,
+          checkAuthentication: () async {
+            final restored = await repository.restoreSession();
+            isAuthenticated.value = restored;
+            return restored;
+          },
         ),
       ),
       StatefulShellRoute.indexedStack(
