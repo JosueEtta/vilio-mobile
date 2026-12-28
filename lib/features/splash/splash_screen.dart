@@ -23,7 +23,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   static const _homeRoute = '/home';
-  static const _signInRoute = '/sign-in-placeholder';
+  static const _signInRoute = '/login';
   static const _loadingDuration = Duration(milliseconds: 2400);
   static const _minimumDuration = Duration(milliseconds: 2600);
   static const _linkDelay = Duration(milliseconds: 3400);

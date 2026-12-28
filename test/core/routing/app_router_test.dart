@@ -134,13 +134,7 @@ void main() {
     router.go(AppRoutes.protectedExample);
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Sign-in placeholder'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Protected example'), findsNothing);
   });
 
@@ -163,6 +157,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Sign-in placeholder'), findsNothing);
+    expect(find.text('Welcome back'), findsNothing);
   });
 }

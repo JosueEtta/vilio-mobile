@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 // Use material_ui as the project's Material component library.
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/authentication/data/auth_repository.dart';
+import '../../features/authentication/data/mock_auth_repository.dart';
+import '../../features/authentication/screens/login_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../shared/widgets/vilio_widgets.dart';
 
@@ -15,7 +18,10 @@ abstract final class AppRoutes {
   static const account = '/account';
   static const sampleModal = '/sample-modal';
   static const protectedExample = '/protected-example';
-  static const signInPlaceholder = '/sign-in-placeholder';
+  static const login = '/login';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const verifyEmail = '/verify-email';
 
   static const bookDetails = 'book/:bookId';
 }
@@ -23,7 +29,12 @@ abstract final class AppRoutes {
 /// Creates the application router with an injectable authentication state.
 ///
 /// The real authentication feature can provide its signed-in state later.
-GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
+GoRouter createAppRouter({
+  required ValueListenable<bool> isAuthenticated,
+  VoidCallback? onSignedIn,
+  AuthRepository? authRepository,
+}) {
+  final repository = authRepository ?? MockAuthRepository();
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   final homeNavigatorKey = GlobalKey<NavigatorState>();
   final exploreNavigatorKey = GlobalKey<NavigatorState>();
@@ -39,7 +50,7 @@ GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
           state.matchedLocation == AppRoutes.protectedExample;
 
       if (isProtectedRoute && !isAuthenticated.value) {
-        return AppRoutes.signInPlaceholder;
+        return AppRoutes.login;
       }
 
       return null;
@@ -158,13 +169,29 @@ GoRouter createAppRouter({required ValueListenable<bool> isAuthenticated}) {
           return const _PlaceholderScreen(title: 'Protected example');
         },
       ),
-      // Temporary destination for users who are not authenticated.
       GoRoute(
-        path: AppRoutes.signInPlaceholder,
-        builder: (context, state) {
-          return const _PlaceholderScreen(title: 'Sign-in placeholder');
-        },
+        path: AppRoutes.login,
+        builder: (context, state) => LoginScreen(
+          repository: repository,
+          onSignedIn: () {
+            onSignedIn?.call();
+            context.go(AppRoutes.home);
+          },
+          onCreateAccount: () => context.push(AppRoutes.register),
+          onForgotPassword: () => context.push(AppRoutes.forgotPassword),
+          onResendVerification: () => context.push(AppRoutes.verifyEmail),
+        ),
       ),
+      // Temporary screens, replaced in Stages 3 and 4.
+      for (final (path, title) in const [
+        (AppRoutes.register, 'Create account'),
+        (AppRoutes.verifyEmail, 'Verify email'),
+        (AppRoutes.forgotPassword, 'Forgot password'),
+      ])
+        GoRoute(
+          path: path,
+          builder: (context, state) => _PlaceholderScreen(title: title),
+        ),
     ],
     errorBuilder: (context, state) {
       return const _PlaceholderScreen(title: 'Page not found');
@@ -178,6 +205,7 @@ final ValueNotifier<bool> appAuthenticationState = ValueNotifier<bool>(false);
 /// Shared application router.
 final GoRouter appRouter = createAppRouter(
   isAuthenticated: appAuthenticationState,
+  onSignedIn: () => appAuthenticationState.value = true,
 );
 
 /// Main application shell containing the bottom navigation.

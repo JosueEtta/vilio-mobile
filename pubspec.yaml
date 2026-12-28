@@ -47,6 +47,8 @@ flutter:
   assets:
     - assets/images/vilio_splash.png
     - assets/icons/vilio-green-app-icon.svg
+    - assets/icons/vilio-green-app-icon.png
+    - assets/icons/google.png
   fonts:
     - family: Inter
       fonts:
