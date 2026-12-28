@@ -3,9 +3,15 @@ import 'package:frontend/core/config/app_config.dart';
 
 void main() {
   group('AppConfig.development', () {
-    test('uses the Android emulator API address', () {
+    test('uses the configured development API address', () {
       expect(AppConfig.development.environment, AppEnvironment.development);
-      expect(AppConfig.development.apiBaseUrl, 'http://10.0.2.2:8000/api/');
+      expect(
+        AppConfig.development.apiBaseUrl,
+        anyOf(
+          'http://10.0.2.2:8000/api/',
+          startsWith('http://'),
+        ),
+      );
       expect(AppConfig.development.isProduction, isFalse);
     });
   });

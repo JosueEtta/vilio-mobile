@@ -30,11 +30,6 @@ Clone the repository and move into its directory:
 ```bash
 git clone https://github.com/JosueEtta/vilio-mobile.git
 cd vilio-mobile
-```
-
-Install the Dart and Flutter dependencies:
-
-```bash
 flutter pub get
 ```
 
@@ -44,41 +39,73 @@ Vilio has separate development and production entry points. Both start the
 application through `lib/bootstrap.dart` and use the configuration defined in
 `lib/core/config/app_config.dart`.
 
-### Development
+### Development on an Android emulator
 
-The development configuration uses this API base URL by default:
+The default development API URL is:
 
 ```text
 http://10.0.2.2:8000/api/
 ```
 
-`10.0.2.2` is the Android emulator address for reaching a service running on
-your computer. Make sure the Vilio backend is running locally on port
-`8000`.
-
-Start an Android emulator, then run the default development entry point:
-
-```bash
-flutter run
-```
-
-You can also select the development entry point explicitly:
+This special address lets the Android emulator reach a backend running on your
+computer. Start the backend, then run:
 
 ```bash
 flutter run -t lib/main_development.dart
 ```
 
-For a physical Android device, the development API URL must point to an address
-the device can reach. Update the development URL in
-`lib/core/config/app_config.dart` to your computer's LAN IP address and ensure
-the device and computer are on the same network.
+### Development on a physical Android device
+
+The phone and computer must be connected to the same Wi-Fi network.
+
+1. Find your computer's LAN IPv4 address. On Ubuntu, run:
+
+   ```bash
+   hostname -I
+   ```
+
+   Use the address belonging to the Wi-Fi network, not `127.0.0.1` or a
+   Docker/virtual-machine interface.
+
+2. In the backend project's local `.env`, add that IP to
+   `DJANGO_ALLOWED_HOSTS`. For example, if the computer's address is
+   `192.168.1.10`:
+
+   ```env
+   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.10
+   ```
+
+3. Start Django so it listens on the network interface:
+
+   ```bash
+   python manage.py runserver 0.0.0.0:8000
+   ```
+
+4. From the mobile project directory, run the app with the same computer IP:
+
+   ```bash
+   flutter run -t lib/main_development.dart \
+     --dart-define=DEV_API_BASE_URL=http://192.168.1.10:8000/api/
+   ```
+
+   Replace `192.168.1.10` in both places with your actual computer Wi-Fi IP.
+
+5. If Ubuntu's firewall is enabled, allow TCP port 8000 on your trusted local
+   network. Do not expose the Django development server to the public internet.
+
+The development URL can be changed at launch with `DEV_API_BASE_URL`, so you
+do not need to edit Dart source when switching between the emulator and phone.
+The emulator default remains `10.0.2.2`.
+
+**Local HTTP note:** Android permits cleartext HTTP only in the debug build
+configuration for local-device testing. Release builds do not receive this
+debug-only permission; deployed APIs must use HTTPS.
 
 ### Production
 
 The production entry point reads the API URL from the
 `API_BASE_URL` compile-time environment variable. A valid HTTPS URL is
-required. The production API domain has not yet been configured in this
-repository, so replace the example URL with the deployed Vilio API URL.
+required. Replace the example URL with the deployed Vilio API URL.
 
 Run the production entry point:
 
