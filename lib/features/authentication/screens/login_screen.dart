@@ -7,6 +7,7 @@ import '../../../shared/widgets/vilio_widgets.dart';
 import '../data/auth_repository.dart';
 import '../widgets/auth_banner.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/google_sign_in_section.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -214,39 +215,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ? null
               : () => _submit(google: false),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 18),
-          child: Row(
-            children: [
-              Expanded(child: Divider(color: VilioColors.border)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'or',
-                  style: TextStyle(fontSize: 13, color: VilioColors.textMuted),
-                ),
-              ),
-              Expanded(child: Divider(color: VilioColors.border)),
-            ],
-          ),
-        ),
-        VilioOutlinedButton(
-          leading: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset('assets/icons/google.png', width: 20, height: 20),
-              if (_loading && _usedGoogle) ...[
-                const SizedBox(width: 12),
-                const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 3),
-                ),
-              ],
-            ],
-          ),
-          label: _loading && _usedGoogle
-              ? 'Connecting to Google…'
-              : 'Continue with Google',
+        GoogleSignInSection(
+          busy: _loading && _usedGoogle,
           onPressed: _loading ? null : () => _submit(google: true),
         ),
         const SizedBox(height: VilioSpacing.page),

@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/authentication/data/auth_repository.dart';
 import '../../features/authentication/data/mock_auth_repository.dart';
+import '../../features/authentication/screens/email_verification_screen.dart';
 import '../../features/authentication/screens/login_screen.dart';
+import '../../features/authentication/screens/registration_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../shared/widgets/vilio_widgets.dart';
 
@@ -182,10 +184,32 @@ GoRouter createAppRouter({
           onResendVerification: () => context.push(AppRoutes.verifyEmail),
         ),
       ),
-      // Temporary screens, replaced in Stages 3 and 4.
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => RegistrationScreen(
+          repository: repository,
+          onRegistered: (email) =>
+              context.go(AppRoutes.verifyEmail, extra: email),
+          onSignedIn: () {
+            onSignedIn?.call();
+            context.go(AppRoutes.home);
+          },
+          onLogIn: () => context.go(AppRoutes.login),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) => EmailVerificationScreen(
+          repository: repository,
+          email: state.extra as String?,
+          // Preview only, for example /verify-email?state=expired
+          link: VerificationLink.values
+              .asNameMap()[state.uri.queryParameters['state']],
+          onLogIn: () => context.go(AppRoutes.login),
+        ),
+      ),
+      // Temporary screen, replaced in Stage 4.
       for (final (path, title) in const [
-        (AppRoutes.register, 'Create account'),
-        (AppRoutes.verifyEmail, 'Verify email'),
         (AppRoutes.forgotPassword, 'Forgot password'),
       ])
         GoRoute(
