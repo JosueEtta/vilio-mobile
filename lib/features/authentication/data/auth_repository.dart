@@ -24,8 +24,12 @@ class AuthResult {
   final Duration? retryAfter;
 }
 
-/// Contract the screens depend on. The real backend implements it later.
+/// Contract shared by the real API repository and the UI test fake.
 abstract interface class AuthRepository {
+  Future<bool> restoreSession();
+
+  Future<void> logout();
+
   Future<AuthResult> login({required String email, required String password});
 
   Future<AuthResult> continueWithGoogle();
@@ -38,6 +42,8 @@ abstract interface class AuthRepository {
   });
 
   Future<AuthResult> resendVerification(String email);
+
+  Future<AuthResult> verifyEmail(String token);
 
   Future<AuthResult> sendResetLink(String email);
 

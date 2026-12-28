@@ -29,6 +29,7 @@ class _VilioAppState extends State<VilioApp> {
     _router = createAppRouter(
       isAuthenticated: _authenticationState,
       authRepository: _authRepository,
+      onAuthenticationChanged: (value) => _authenticationState.value = value,
       onSignedIn: () => _authenticationState.value = true,
     );
   }

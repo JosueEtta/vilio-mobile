@@ -32,6 +32,7 @@ GoRouter createAppRouter({
   required ValueListenable<bool> isAuthenticated,
   VoidCallback? onSignedIn,
   AuthRepository? authRepository,
+  ValueChanged<bool>? onAuthenticationChanged,
 }) {
   final repository = authRepository ?? MockAuthRepository();
   final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -66,7 +67,7 @@ GoRouter createAppRouter({
         builder: (context, state) => SplashScreen(
           checkAuthentication: () async {
             final restored = await repository.restoreSession();
-            isAuthenticated.value = restored;
+            onAuthenticationChanged?.call(restored);
             return restored;
           },
         ),
