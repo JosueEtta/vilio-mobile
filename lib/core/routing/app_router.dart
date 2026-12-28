@@ -32,8 +32,6 @@ abstract final class AppRoutes {
 }
 
 /// Creates the application router with an injectable authentication state.
-///
-/// The real authentication feature can provide its signed-in state later.
 GoRouter createAppRouter({
   required ValueListenable<bool> isAuthenticated,
   VoidCallback? onSignedIn,
@@ -51,17 +49,28 @@ GoRouter createAppRouter({
     initialLocation: AppRoutes.splash,
     refreshListenable: isAuthenticated,
     redirect: (context, state) {
+      final location = state.matchedLocation;
       final isProtectedRoute =
-          state.matchedLocation == AppRoutes.protectedExample;
+          location == AppRoutes.home ||
+          location == AppRoutes.explore ||
+          location.startsWith('${AppRoutes.explore}/') ||
+          location == AppRoutes.library ||
+          location == AppRoutes.account ||
+          location == AppRoutes.protectedExample;
+      final isAuthenticationEntry =
+          location == AppRoutes.login || location == AppRoutes.register;
 
       if (isProtectedRoute && !isAuthenticated.value) {
         return AppRoutes.login;
       }
 
+      if (isAuthenticationEntry && isAuthenticated.value) {
+        return AppRoutes.home;
+      }
+
       return null;
     },
     routes: [
-      // Startup screen. It checks the current authentication state before routing.
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) {
@@ -75,34 +84,28 @@ GoRouter createAppRouter({
           return VilioNavigationShell(navigationShell: navigationShell);
         },
         branches: [
-          // Home branch.
           StatefulShellBranch(
             navigatorKey: homeNavigatorKey,
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) {
-                  return const _PlaceholderScreen(title: 'Home');
-                },
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Home'),
               ),
             ],
           ),
-
-          // Explore branch.
           StatefulShellBranch(
             navigatorKey: exploreNavigatorKey,
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) {
-                  return const _PlaceholderScreen(title: 'Explore');
-                },
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Explore'),
                 routes: [
                   GoRoute(
                     path: AppRoutes.bookDetails,
                     builder: (context, state) {
                       final bookId = state.pathParameters['bookId']!;
-
                       return _PlaceholderScreen(title: 'Book Details: $bookId');
                     },
                   ),
@@ -110,35 +113,28 @@ GoRouter createAppRouter({
               ),
             ],
           ),
-
-          // Library branch.
           StatefulShellBranch(
             navigatorKey: libraryNavigatorKey,
             routes: [
               GoRoute(
                 path: AppRoutes.library,
-                builder: (context, state) {
-                  return const _PlaceholderScreen(title: 'Library');
-                },
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Library'),
               ),
             ],
           ),
-
-          // Account branch.
           StatefulShellBranch(
             navigatorKey: accountNavigatorKey,
             routes: [
               GoRoute(
                 path: AppRoutes.account,
-                builder: (context, state) {
-                  return const _PlaceholderScreen(title: 'Account');
-                },
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Account'),
               ),
             ],
           ),
         ],
       ),
-      // A root-level modal route displayed above the active navigation branch.
       GoRoute(
         path: AppRoutes.sampleModal,
         parentNavigatorKey: rootNavigatorKey,
@@ -167,12 +163,10 @@ GoRouter createAppRouter({
           );
         },
       ),
-      // Temporary route used to verify the future authentication guard.
       GoRoute(
         path: AppRoutes.protectedExample,
-        builder: (context, state) {
-          return const _PlaceholderScreen(title: 'Protected example');
-        },
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Protected example'),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -236,7 +230,8 @@ GoRouter createAppRouter({
   );
 }
 
-/// Authentication state placeholder until the authentication feature is added.
+/// Temporary in-memory authentication state. A real authentication
+/// repository must restore and persist the session before production use.
 final ValueNotifier<bool> appAuthenticationState = ValueNotifier<bool>(false);
 
 /// Shared application router.
