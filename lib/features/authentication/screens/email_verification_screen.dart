@@ -4,6 +4,7 @@ import '../../../core/theme/theme.dart';
 import '../../../shared/widgets/vilio_widgets.dart';
 import '../data/auth_repository.dart';
 import '../widgets/auth_banner.dart';
+import '../widgets/auth_header_page.dart';
 
 /// What opening the emailed link led to.
 enum VerificationLink { success, expired, invalid, used }
@@ -65,43 +66,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: VilioColors.background,
-    body: SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
-              children: [
-                VilioIconButton(
-                  icon: Icons.arrow_back,
-                  label: 'Back to Login',
-                  onPressed: widget.onLogIn,
-                ),
-                const Expanded(
-                  child: Text(
-                    'Verify Email',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(width: VilioSizes.touchTarget),
-              ],
-            ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _link == null ? _waiting() : _result(_link!),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => AuthHeaderPage(
+    title: 'Verify Email',
+    onBack: widget.onLogIn,
+    children: _link == null ? _waiting() : _result(_link!),
   );
 
   Widget _badge(

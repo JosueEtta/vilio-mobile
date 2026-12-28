@@ -6,6 +6,7 @@ import '../data/auth_repository.dart';
 import '../widgets/auth_banner.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/google_sign_in_section.dart';
+import '../widgets/password_requirements.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({
@@ -44,13 +45,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     }
     super.dispose();
   }
-
-  /// The prototype's password requirements.
-  List<(String, bool)> get _rules => [
-    ('At least 8 characters', _password.text.length >= 8),
-    ('At least one letter', _password.text.contains(RegExp('[A-Za-z]'))),
-    ('At least one number', _password.text.contains(RegExp('[0-9]'))),
-  ];
 
   Future<void> _submit({required bool google}) async {
     if (_loading || (!google && !_formKey.currentState!.validate())) return;
@@ -208,7 +202,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     onChanged: (_) => setState(() {}),
                     validator: (v) {
                       if ((v ?? '').isEmpty) return 'Create a password.';
-                      return _rules.every((r) => r.$2)
+                      return passwordRules(_password.text).every((r) => r.$2)
                           ? null
                           : "Your password doesn't meet all the requirements.";
                     },
@@ -233,32 +227,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
           ),
         ),
-        const Text(
-          'Password requirements',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-        ),
-        for (final (text, met) in _rules)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Icon(
-                  met ? Icons.check_circle : Icons.circle_outlined,
-                  size: 18,
-                  color: met ? VilioColors.primary : VilioColors.border,
-                  semanticLabel: met ? 'Met' : 'Not met',
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: VilioColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        PasswordRequirements(password: _password.text),
         const SizedBox(height: 14),
         VilioLoadingButton(
           label: 'Create Account',

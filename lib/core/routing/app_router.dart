@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/authentication/data/auth_repository.dart';
 import '../../features/authentication/data/mock_auth_repository.dart';
 import '../../features/authentication/screens/email_verification_screen.dart';
+import '../../features/authentication/screens/forgot_password_screen.dart';
+import '../../features/authentication/screens/reset_password_screen.dart';
 import '../../features/authentication/screens/login_screen.dart';
 import '../../features/authentication/screens/registration_screen.dart';
 import '../../features/splash/splash_screen.dart';
@@ -24,6 +26,7 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
   static const verifyEmail = '/verify-email';
+  static const resetPassword = '/reset-password';
 
   static const bookDetails = 'book/:bookId';
 }
@@ -208,14 +211,24 @@ GoRouter createAppRouter({
           onLogIn: () => context.go(AppRoutes.login),
         ),
       ),
-      // Temporary screen, replaced in Stage 4.
-      for (final (path, title) in const [
-        (AppRoutes.forgotPassword, 'Forgot password'),
-      ])
-        GoRoute(
-          path: path,
-          builder: (context, state) => _PlaceholderScreen(title: title),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => ForgotPasswordScreen(
+          repository: repository,
+          onLogIn: () => context.go(AppRoutes.login),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => ResetPasswordScreen(
+          repository: repository,
+          // Preview only, for example /reset-password?state=expiredLink
+          linkStatus: AuthStatus.values
+              .asNameMap()[state.uri.queryParameters['state']],
+          onLogIn: () => context.go(AppRoutes.login),
+          onRequestNewLink: () => context.go(AppRoutes.forgotPassword),
+        ),
+      ),
     ],
     errorBuilder: (context, state) {
       return const _PlaceholderScreen(title: 'Page not found');
