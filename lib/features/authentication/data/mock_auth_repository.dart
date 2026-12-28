@@ -1,6 +1,6 @@
 import 'auth_repository.dart';
 
-/// Fake authentication for the UI prototype. Nothing leaves the device.
+/// Fake authentication for isolated UI tests. Nothing leaves the device.
 class MockAuthRepository implements AuthRepository {
   MockAuthRepository({
     this.delay = const Duration(milliseconds: 800),
@@ -11,10 +11,7 @@ class MockAuthRepository implements AuthRepository {
   static const lockDuration = Duration(minutes: 1);
 
   final Duration delay;
-
-  /// What the next request returns. Change it to preview another UI state.
   AuthStatus outcome;
-
   int _failedLogins = 0;
   DateTime? _lockedUntil;
 
@@ -22,31 +19,33 @@ class MockAuthRepository implements AuthRepository {
       Future.delayed(delay, () => result ?? AuthResult(outcome));
 
   @override
+  Future<bool> restoreSession() async => false;
+
+  @override
+  Future<void> logout() async {}
+
+  @override
   Future<AuthResult> login({required String email, required String password}) {
     final now = DateTime.now();
     final lockedUntil = _lockedUntil;
     if (lockedUntil != null && now.isBefore(lockedUntil)) {
-      return _respond(
-        AuthResult(
-          AuthStatus.lockedOut,
-          retryAfter: lockedUntil.difference(now),
-        ),
-      );
+      return _respond(AuthResult(
+        AuthStatus.lockedOut,
+        retryAfter: lockedUntil.difference(now),
+      ));
     }
-
-    // Only consecutive wrong passwords count towards the limit.
     if (outcome == AuthStatus.invalidCredentials) {
       _failedLogins++;
     } else if (outcome == AuthStatus.success) {
       _failedLogins = 0;
     }
-
     if (_failedLogins >= maxAttempts) {
       _failedLogins = 0;
       _lockedUntil = now.add(lockDuration);
-      return _respond(
-        const AuthResult(AuthStatus.lockedOut, retryAfter: lockDuration),
-      );
+      return _respond(const AuthResult(
+        AuthStatus.lockedOut,
+        retryAfter: lockDuration,
+      ));
     }
     return _respond();
   }
@@ -64,6 +63,9 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<AuthResult> resendVerification(String email) => _respond();
+
+  @override
+  Future<AuthResult> verifyEmail(String token) => _respond();
 
   @override
   Future<AuthResult> sendResetLink(String email) => _respond();
