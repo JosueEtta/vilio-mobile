@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/vilio_widgets.dart';
 
-/// Startup screen. Shows the branding while the sign-in status is checked,
-/// then leaves for Home or the sign-in screen.
+/// Startup screen. Checks the current sign-in status, then leaves for Home
+/// or Login immediately. A failed check offers a retry instead of silently
+/// treating the user as signed out.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({required this.checkAuthentication, super.key});
 
@@ -20,97 +21,47 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> {
   static const _homeRoute = '/home';
   static const _signInRoute = '/login';
-  static const _loadingDuration = Duration(milliseconds: 2400);
-  static const _minimumDuration = Duration(milliseconds: 2600);
-  static const _linkDelay = Duration(milliseconds: 3400);
-  static const _linkFade = Duration(milliseconds: 300);
   static const _authTimeout = Duration(seconds: 8);
 
-  late final AnimationController _loading;
-  late final Timer _minimumTimer;
-  late final Timer _linkTimer;
-  late final Timer _timeoutTimer;
-
-  /// `null` until the authentication check has an answer.
-  bool? _isSignedIn;
-  bool _minimumElapsed = false;
-  bool _showLink = false;
+  bool _checking = true;
   bool _hasNavigated = false;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-
-    _loading = AnimationController(vsync: this, duration: _loadingDuration)
-      ..forward();
-
-    _minimumTimer = Timer(_minimumDuration, () {
-      _minimumElapsed = true;
-      _navigateIfReady();
-    });
-
-    _linkTimer = Timer(_linkDelay, () {
-      if (!mounted || _hasNavigated) return;
-      setState(() => _showLink = true);
-    });
-
-    _timeoutTimer = Timer(_authTimeout, () => _goOnce(_signInRoute));
-
-    // Authentication is checked asynchronously while the splash UI animates.
     unawaited(_checkAuthentication());
   }
 
   Future<void> _checkAuthentication() async {
+    if (!mounted || _hasNavigated) return;
+
+    setState(() {
+      _checking = true;
+      _errorMessage = null;
+    });
+
     try {
-      final signedIn = await widget.checkAuthentication();
+      final signedIn = await widget
+          .checkAuthentication()
+          .timeout(_authTimeout);
       if (!mounted || _hasNavigated) return;
 
-      _timeoutTimer.cancel();
-      _isSignedIn = signedIn;
-      _navigateIfReady();
+      _hasNavigated = true;
+      context.go(signedIn ? _homeRoute : _signInRoute);
     } catch (error) {
       debugPrint('Authentication check failed: $error');
       if (!mounted || _hasNavigated) return;
 
-      // Treat a failed check as signed out, but respect the minimum duration.
-      _timeoutTimer.cancel();
-      _isSignedIn = false;
-      _navigateIfReady();
+      setState(() {
+        _checking = false;
+        _errorMessage =
+            'We could not check your sign-in status. Please try again.';
+      });
     }
-  }
-
-  String get _destination => _isSignedIn == true ? _homeRoute : _signInRoute;
-
-  void _navigateIfReady() {
-    if (_minimumElapsed && _isSignedIn != null) {
-      _goOnce(_destination);
-    }
-  }
-
-  /// The only place that navigates, so the first call wins.
-  void _goOnce(String route) {
-    if (_hasNavigated || !mounted) return;
-
-    _hasNavigated = true;
-    _cancelTimers();
-    context.go(route);
-  }
-
-  void _cancelTimers() {
-    _minimumTimer.cancel();
-    _linkTimer.cancel();
-    _timeoutTimer.cancel();
-  }
-
-  @override
-  void dispose() {
-    _cancelTimers();
-    _loading.dispose();
-    super.dispose();
   }
 
   @override
@@ -120,7 +71,6 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: VilioColors.background,
       body: SafeArea(
-        // Centres the content, and lets it scroll on very short screens.
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             child: ConstrainedBox(
@@ -129,7 +79,6 @@ class _SplashScreenState extends State<SplashScreen>
                 minHeight: constraints.maxHeight,
               ),
               child: Padding(
-                // Matches the illustration's upward offset in the prototype.
                 padding: const EdgeInsets.only(bottom: VilioSpacing.page),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -176,36 +125,29 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: VilioSpacing.section),
-                    SizedBox(
-                      width: 38,
-                      height: 38,
-                      child: AnimatedBuilder(
-                        animation: _loading,
-                        builder: (context, _) => CircularProgressIndicator(
-                          value: _loading.value,
+                    if (_checking)
+                      const SizedBox(
+                        width: 38,
+                        height: 38,
+                        child: CircularProgressIndicator(
                           strokeWidth: 3,
-                          backgroundColor: VilioColors.border,
-                          color: VilioColors.primary,
-                          semanticsLabel: 'Loading Vilio',
+                          semanticsLabel: 'Checking sign-in status',
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: VilioColors.error,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: VilioSpacing.md),
-                    // Keeps its space while hidden, so nothing jumps.
-                    Visibility(
-                      visible: _showLink,
-                      maintainSize: true,
-                      maintainAnimation: true,
-                      maintainState: true,
-                      child: AnimatedOpacity(
-                        opacity: _showLink ? 1 : 0,
-                        duration: _linkFade,
-                        child: VilioTextButton(
-                          label: 'Tap to continue',
-                          onPressed: () => _goOnce(_destination),
-                        ),
+                      const SizedBox(height: VilioSpacing.md),
+                      VilioPrimaryButton(
+                        label: 'Try again',
+                        onPressed: _checkAuthentication,
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

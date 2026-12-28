@@ -158,7 +158,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 if ((v ?? '').isEmpty) return 'Enter a new password.';
                 return passwordRules(v!).every((r) => r.$2)
                     ? null
-                    : "Your password doesn't meet all the requirements.";
+                    : 'Your password must be at least 8 characters long.';
               },
             ),
             const SizedBox(height: 14),

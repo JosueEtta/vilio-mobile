@@ -204,7 +204,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       if ((v ?? '').isEmpty) return 'Create a password.';
                       return passwordRules(_password.text).every((r) => r.$2)
                           ? null
-                          : "Your password doesn't meet all the requirements.";
+                          : 'Your password must be at least 8 characters long.';
                     },
                   ),
                 ),
