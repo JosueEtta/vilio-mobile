@@ -23,7 +23,7 @@ class AuthLayout extends StatelessWidget {
       backgroundColor: VilioColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(VilioSpacing.page),
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -63,8 +63,8 @@ class _Brand extends StatelessWidget {
     children: [
       Image.asset(
         'assets/icons/vilio-green-app-icon.png',
-        width: 32,
-        height: 32,
+        width: 44,
+        height: 44,
       ),
       const SizedBox(width: 10),
       Text(

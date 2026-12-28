@@ -182,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   autofillHints: const [AutofillHints.email],
                   validator: _validateEmail,
                 ),
-                const SizedBox(height: VilioSpacing.xxl),
+                const SizedBox(height: 14),
                 VilioPasswordField(
                   label: 'Password',
                   controller: _password,
@@ -197,6 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 6),
         Align(
           alignment: Alignment.centerRight,
           child: VilioTextButton(
@@ -204,30 +205,64 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: _loading ? null : widget.onForgotPassword,
           ),
         ),
+        const SizedBox(height: VilioSpacing.lg),
         VilioLoadingButton(
           label: 'Log In',
+          loadingLabel: 'Signing in…',
           isLoading: _loading && !_usedGoogle,
           onPressed: _loading || _lockSeconds > 0
               ? null
               : () => _submit(google: false),
         ),
-        const SizedBox(height: VilioSpacing.xxl),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 18),
+          child: Row(
+            children: [
+              Expanded(child: Divider(color: VilioColors.border)),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'or',
+                  style: TextStyle(fontSize: 13, color: VilioColors.textMuted),
+                ),
+              ),
+              Expanded(child: Divider(color: VilioColors.border)),
+            ],
+          ),
+        ),
         VilioOutlinedButton(
-          leading: Image.asset(
-            'assets/icons/google.png',
-            width: 20,
-            height: 20,
+          leading: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset('assets/icons/google.png', width: 20, height: 20),
+              if (_loading && _usedGoogle) ...[
+                const SizedBox(width: 12),
+                const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                ),
+              ],
+            ],
           ),
           label: _loading && _usedGoogle
               ? 'Connecting to Google…'
               : 'Continue with Google',
           onPressed: _loading ? null : () => _submit(google: true),
         ),
-        const SizedBox(height: VilioSpacing.xxl),
-        const Text("Don't have an account?", textAlign: TextAlign.center),
-        VilioTextButton(
-          label: 'Create Account',
-          onPressed: _loading ? null : widget.onCreateAccount,
+        const SizedBox(height: VilioSpacing.page),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text(
+              "Don't have an account?",
+              style: TextStyle(fontSize: 14, color: VilioColors.textMuted),
+            ),
+            VilioTextButton(
+              label: 'Create Account',
+              onPressed: _loading ? null : widget.onCreateAccount,
+            ),
+          ],
         ),
       ],
     );

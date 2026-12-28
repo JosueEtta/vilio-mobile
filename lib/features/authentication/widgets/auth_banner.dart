@@ -62,7 +62,7 @@ class AuthBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: VilioTypography.textTheme.bodyMedium?.copyWith(
-                  color: foreground,
+                  color: VilioColors.text,
                 ),
               ),
             ),
