@@ -10,7 +10,7 @@ class AppConfig {
 
   static const _developmentApiBaseUrl = String.fromEnvironment(
     'DEV_API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/',
+    defaultValue: 'http://192.168.1.152:8000/api/',
   );
 
   static const development = AppConfig(
