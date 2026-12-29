@@ -8,21 +8,31 @@ RoundedRectangleBorder _shape() => RoundedRectangleBorder(
 
 /// Label with an optional icon or a loading spinner.
 class _Content extends StatelessWidget {
-  const _Content(this.label, this.icon, this.isLoading);
+  const _Content(this.label, this.icon, this.isLoading, [this.loadingLabel]);
 
   final String label;
   final IconData? icon;
   final bool isLoading;
+  final String? loadingLabel;
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return SizedBox.square(
+      final spinner = SizedBox.square(
         dimension: VilioIconSize.md,
         child: CircularProgressIndicator(
           strokeWidth: VilioElevation.focusWidth,
           semanticsLabel: '$label, loading',
         ),
+      );
+      if (loadingLabel == null) return spinner;
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          spinner,
+          const SizedBox(width: VilioSpacing.md),
+          Flexible(child: Text(loadingLabel!)),
+        ],
       );
     }
     return Row(
@@ -46,12 +56,14 @@ class VilioPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
+    this.loadingLabel,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool isLoading;
+  final String? loadingLabel;
 
   @override
   Widget build(BuildContext context) => FilledButton(
@@ -64,7 +76,7 @@ class VilioPrimaryButton extends StatelessWidget {
       minimumSize: const Size(64, VilioSizes.controlHeight),
       shape: _shape(),
     ),
-    child: _Content(label, icon, isLoading),
+    child: _Content(label, icon, isLoading, loadingLabel),
   );
 }
 
@@ -75,6 +87,7 @@ class VilioLoadingButton extends VilioPrimaryButton {
     required super.label,
     required super.onPressed,
     required super.isLoading,
+    super.loadingLabel,
     super.icon,
   });
 }
@@ -86,11 +99,15 @@ class VilioOutlinedButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.foreground = VilioColors.text,
     this.borderColor = VilioColors.border,
   });
 
   final String label;
+
+  /// Image shown before the label, such as a brand logo.
+  final Widget? leading;
   final VoidCallback? onPressed;
   final IconData? icon;
 
@@ -107,7 +124,16 @@ class VilioOutlinedButton extends StatelessWidget {
       minimumSize: const Size(64, VilioSizes.controlHeight),
       shape: _shape(),
     ),
-    child: _Content(label, icon, false),
+    child: leading == null
+        ? _Content(label, icon, false)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              leading!,
+              const SizedBox(width: 12),
+              Flexible(child: Text(label)),
+            ],
+          ),
   );
 }
 

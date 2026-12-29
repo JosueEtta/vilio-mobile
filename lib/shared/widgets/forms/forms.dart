@@ -17,6 +17,9 @@ class VilioFormLabel extends StatelessWidget {
 class VilioTextField extends StatelessWidget {
   const VilioTextField({
     super.key,
+    this.textInputAction,
+    this.autofillHints,
+    this.onSubmitted,
     required this.label,
     this.hint,
     this.errorText,
@@ -29,6 +32,9 @@ class VilioTextField extends StatelessWidget {
     this.suffix,
   });
 
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
   final String label;
   final String? hint;
   final String? errorText;
@@ -51,6 +57,9 @@ class VilioTextField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         validator: validator,
+        textInputAction: textInputAction,
+        autofillHints: autofillHints,
+        onFieldSubmitted: onSubmitted,
         keyboardType: keyboardType,
         enabled: enabled,
         obscureText: obscureText,
@@ -72,6 +81,9 @@ class VilioTextField extends StatelessWidget {
 class VilioPasswordField extends StatefulWidget {
   const VilioPasswordField({
     super.key,
+    this.textInputAction,
+    this.autofillHints,
+    this.onSubmitted,
     required this.label,
     this.errorText,
     this.controller,
@@ -80,6 +92,9 @@ class VilioPasswordField extends StatefulWidget {
     this.enabled = true,
   });
 
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
   final String label;
   final String? errorText;
   final TextEditingController? controller;
@@ -101,6 +116,9 @@ class _VilioPasswordFieldState extends State<VilioPasswordField> {
     controller: widget.controller,
     onChanged: widget.onChanged,
     validator: widget.validator,
+    textInputAction: widget.textInputAction,
+    autofillHints: widget.autofillHints,
+    onSubmitted: widget.onSubmitted,
     enabled: widget.enabled,
     obscureText: _hidden,
     suffix: IconButton(

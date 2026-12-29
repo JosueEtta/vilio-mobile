@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   Future<void> pumpRouter(WidgetTester tester) async {
+    appAuthenticationState.value = true;
     await tester.pumpWidget(MaterialApp.router(routerConfig: appRouter));
     appRouter.go(AppRoutes.home);
     await tester.pumpAndSettle();
@@ -134,14 +135,50 @@ void main() {
     router.go(AppRoutes.protectedExample);
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Sign-in placeholder'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Protected example'), findsNothing);
+  });
+
+  testWidgets('redirects signed-out users from every main tab', (tester) async {
+    final authState = ValueNotifier<bool>(false);
+    final router = createAppRouter(isAuthenticated: authState);
+    addTearDown(router.dispose);
+    addTearDown(authState.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    for (final route in [
+      AppRoutes.home,
+      AppRoutes.explore,
+      AppRoutes.library,
+      AppRoutes.account,
+    ]) {
+      router.go(route);
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+    }
+  });
+
+  testWidgets('redirects signed-in users away from login and registration', (
+    tester,
+  ) async {
+    final authState = ValueNotifier<bool>(true);
+    final router = createAppRouter(isAuthenticated: authState);
+    addTearDown(router.dispose);
+    addTearDown(authState.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    router.go(AppRoutes.login);
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsNothing);
+    expectAppBarTitle('Home');
+
+    router.go(AppRoutes.register);
+    await tester.pumpAndSettle();
+    expect(find.text('Create Account'), findsNothing);
+    expectAppBarTitle('Home');
   });
 
   testWidgets('allows signed-in users to open protected routes', (
@@ -163,6 +200,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Sign-in placeholder'), findsNothing);
+    expect(find.text('Welcome back'), findsNothing);
   });
 }
