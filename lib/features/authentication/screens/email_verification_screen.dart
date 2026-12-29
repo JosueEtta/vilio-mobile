@@ -35,6 +35,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   bool _sending = false;
   bool _verifying = false;
 
+  String _maskedEmail(String email) {
+    final atIndex = email.indexOf('@');
+    if (atIndex <= 0) return email;
+    return '${email.substring(0, 1)}•••••${email.substring(atIndex)}';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -135,6 +141,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       "We've sent a verification link to your email address. Open the email and follow the link to activate your Vilio account.",
       15,
     ),
+    if (widget.email != null) ...[
+      const SizedBox(height: 8),
+      Text(
+        _maskedEmail(widget.email!),
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ],
     const SizedBox(height: 18),
     if (_status == AuthStatus.success)
       const AuthBanner(

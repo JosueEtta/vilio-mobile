@@ -26,6 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
   static const _signInRoute = '/login';
   static const _authTimeout = Duration(seconds: 8);
 
+  Timer? _authenticationTimeoutTimer;
   bool _checking = true;
   bool _hasNavigated = false;
   String? _errorMessage;
@@ -39,13 +40,25 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _checkAuthentication() async {
     if (!mounted || _hasNavigated) return;
 
+    _authenticationTimeoutTimer?.cancel();
     setState(() {
       _checking = true;
       _errorMessage = null;
     });
 
+    final timeout = Completer<bool>();
+    _authenticationTimeoutTimer = Timer(
+      _authTimeout,
+      () => timeout.completeError(
+        TimeoutException('Authentication check timed out.', _authTimeout),
+      ),
+    );
+
     try {
-      final signedIn = await widget.checkAuthentication().timeout(_authTimeout);
+      final signedIn = await Future.any<bool>([
+        widget.checkAuthentication(),
+        timeout.future,
+      ]);
       if (!mounted || _hasNavigated) return;
 
       _hasNavigated = true;
@@ -59,7 +72,17 @@ class _SplashScreenState extends State<SplashScreen> {
         _errorMessage =
             'We could not check your sign-in status. Please try again.';
       });
+    } finally {
+      _authenticationTimeoutTimer?.cancel();
+      _authenticationTimeoutTimer = null;
     }
+  }
+
+  @override
+  void dispose() {
+    _authenticationTimeoutTimer?.cancel();
+    _authenticationTimeoutTimer = null;
+    super.dispose();
   }
 
   @override
