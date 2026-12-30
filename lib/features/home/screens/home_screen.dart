@@ -528,7 +528,7 @@ class _PopularBookGrid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: VilioSpacing.lg,
         mainAxisSpacing: VilioSpacing.lg,
-        mainAxisExtent: 294,
+        mainAxisExtent: 312,
       ),
       itemBuilder: (context, index) {
         final book = books[index];
