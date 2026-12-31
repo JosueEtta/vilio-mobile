@@ -4,13 +4,24 @@ import 'package:frontend/features/home/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Future<void> pumpRouter(WidgetTester tester) async {
-    appAuthenticationState.value = true;
-    await tester.pumpWidget(MaterialApp.router(routerConfig: appRouter));
-    appRouter.go(AppRoutes.home);
+  Future<GoRouter> pumpRouter(WidgetTester tester) async {
+    final authState = ValueNotifier<bool>(false);
+    final router = createAppRouter(isAuthenticated: authState);
+    addTearDown(router.dispose);
+    addTearDown(authState.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+
+    // Let the splash screen finish its session check before navigating.
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 800));
+
+    // The routing tests exercise authenticated destinations, so sign in only
+    // after the startup session check has completed.
+    authState.value = true;
+    router.go(AppRoutes.home);
     await tester.pumpAndSettle();
+
+    return router;
   }
 
   void expectAppBarTitle(String title) {
@@ -25,13 +36,13 @@ void main() {
   }
 
   testWidgets('starts on the Home destination', (tester) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
     expectAppBarTitle('Home');
   });
 
   testWidgets('switches between all main destinations', (tester) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
     await tester.tap(find.byIcon(Icons.explore_outlined));
     await tester.pumpAndSettle();
@@ -51,9 +62,9 @@ void main() {
   });
 
   testWidgets('opens a book details route', (tester) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.go('/explore/book/123');
+    router.go('/explore/book/123');
     await tester.pumpAndSettle();
 
     expectAppBarTitle('Book Details: 123');
@@ -62,9 +73,9 @@ void main() {
   testWidgets('returns from book details to Explore with back navigation', (
     tester,
   ) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.go('/explore/book/123');
+    router.go('/explore/book/123');
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
@@ -74,9 +85,9 @@ void main() {
   });
 
   testWidgets('shows a safe fallback for an unknown route', (tester) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.go('/this-route-does-not-exist');
+    router.go('/this-route-does-not-exist');
     await tester.pumpAndSettle();
 
     expectAppBarTitle('Page not found');
@@ -85,9 +96,9 @@ void main() {
   testWidgets('opens and closes the modal route with its Close button', (
     tester,
   ) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.push(AppRoutes.sampleModal);
+    router.push(AppRoutes.sampleModal);
     await tester.pumpAndSettle();
 
     expect(find.text('Modal example'), findsOneWidget);
@@ -101,9 +112,9 @@ void main() {
   });
 
   testWidgets('dismisses the modal route with back navigation', (tester) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.push(AppRoutes.sampleModal);
+    router.push(AppRoutes.sampleModal);
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
@@ -116,9 +127,9 @@ void main() {
   testWidgets('dismisses the modal route when tapping outside it', (
     tester,
   ) async {
-    await pumpRouter(tester);
+    final router = await pumpRouter(tester);
 
-    appRouter.push(AppRoutes.sampleModal);
+    router.push(AppRoutes.sampleModal);
     await tester.pumpAndSettle();
 
     expect(find.text('Modal example'), findsOneWidget);
