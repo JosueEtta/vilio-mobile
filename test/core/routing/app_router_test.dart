@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/routing/app_router.dart';
+import 'package:go_router/go_router.dart';
 import 'package:frontend/features/home/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +8,8 @@ void main() {
   Future<GoRouter> pumpRouter(WidgetTester tester) async {
     final authState = ValueNotifier<bool>(false);
     final router = createAppRouter(isAuthenticated: authState);
-    addTearDown(router.dispose);
     addTearDown(authState.dispose);
+    addTearDown(router.dispose);
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
