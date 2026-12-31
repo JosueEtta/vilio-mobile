@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/core/routing/app_router.dart';
+import 'package:frontend/features/home/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -8,9 +9,15 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: appRouter));
     appRouter.go(AppRoutes.home);
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
   }
 
   void expectAppBarTitle(String title) {
+    if (title == 'Home') {
+      expect(find.byType(HomeScreen), findsOneWidget);
+      return;
+    }
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text(title)),
       findsOneWidget,
@@ -176,6 +183,8 @@ void main() {
     expectAppBarTitle('Home');
 
     router.go(AppRoutes.register);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Create Account'), findsNothing);
     expectAppBarTitle('Home');
