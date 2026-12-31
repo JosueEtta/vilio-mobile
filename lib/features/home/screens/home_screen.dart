@@ -773,7 +773,9 @@ class _CategoryFilterSheetState extends State<_CategoryFilterSheet> {
       final normalizedQuery = query.trim().toLowerCase();
       setState(() {
         _matchingCategories = homeCategories
-            .where((category) => category.toLowerCase().contains(normalizedQuery))
+            .where(
+              (category) => category.toLowerCase().contains(normalizedQuery),
+            )
             .toList();
         _isSearching = false;
       });
