@@ -82,8 +82,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) =>
-                    HomeScreen(),
+                builder: (context, state) => HomeScreen(),
               ),
             ],
           ),

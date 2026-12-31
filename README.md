@@ -1,7 +1,7 @@
 # Vilio Mobile
 
-Vilio Mobile is the Flutter application for the Vilio digital book platform.
-The project is currently focused on Android.
+Vilio is the Flutter application for the Vilio digital book platform. It supports
+Android and Flutter Web.
 
 ## Prerequisites
 
@@ -39,9 +39,33 @@ Vilio has separate development and production entry points. Both start the
 application through `lib/bootstrap.dart` and use the configuration defined in
 `lib/core/config/app_config.dart`.
 
+### Development on Flutter Web
+
+The default development API URL is `http://127.0.0.1:8000/api/`. Start Django
+from `backend/` in a terminal:
+
+```bash
+python manage.py runserver 127.0.0.1:8000
+```
+
+Then start the web app from `frontend/` on the CORS-enabled local origin:
+
+```bash
+flutter run -d chrome -t lib/main_development.dart \
+  --web-hostname localhost --web-port 5000
+```
+
+Django must have `http://localhost:5000` and `http://127.0.0.1:5000` in
+`DJANGO_CORS_ALLOWED_ORIGINS`. The same origins belong in
+`DJANGO_CSRF_TRUSTED_ORIGINS` when browser requests use CSRF protection. Both
+settings are read from `backend/.env`.
+
+Override the API address for a different backend host or port with
+`--dart-define=DEV_API_BASE_URL=http://host:port/api/`.
+
 ### Development on an Android emulator
 
-The default development API URL is:
+Use the Android emulator host alias as the API URL:
 
 ```text
 http://10.0.2.2:8000/api/
@@ -51,7 +75,8 @@ This special address lets the Android emulator reach a backend running on your
 computer. Start the backend, then run:
 
 ```bash
-flutter run -t lib/main_development.dart
+flutter run -t lib/main_development.dart \
+  --dart-define=DEV_API_BASE_URL=http://10.0.2.2:8000/api/
 ```
 
 ### Development on a physical Android device

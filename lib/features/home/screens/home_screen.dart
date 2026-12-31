@@ -1,11 +1,26 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../shared/widgets/vilio_widgets.dart';
 import '../../books/data/book.dart';
 import '../data/home_content.dart';
 import '../data/home_repository.dart';
 import '../data/mock_home_repository.dart';
+
+const _titleStyle = TextStyle(
+  fontSize: 14,
+  height: 1.3,
+  fontWeight: FontWeight.w600,
+);
+const _authorStyle = TextStyle(fontSize: 12, color: VilioColors.textMuted);
+const _priceStyle = TextStyle(
+  fontSize: 14,
+  fontWeight: FontWeight.w600,
+  color: VilioColors.primary,
+);
 
 /// Reader landing page. It depends on [HomeRepository], not on the data source.
 class HomeScreen extends StatefulWidget {
@@ -69,70 +84,77 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openCategoryFilter() async {
-    final selected = await showModalBottomSheet<String?>(
+    final height = MediaQuery.sizeOf(context).height;
+    final selected = await showDialog<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: VilioColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(VilioRadius.sheet),
-        ),
+      barrierColor: VilioColors.text.withValues(alpha: 0.5),
+      builder: (context) => Dialog(
+        alignment: Alignment.topCenter,
+        insetPadding: EdgeInsets.fromLTRB(20, height > 760 ? 120 : 24, 20, 24),
+        backgroundColor: VilioColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: _CategoryFilterSheet(selectedCategory: _category),
       ),
-      builder: (context) => _CategoryFilterSheet(selectedCategory: _category),
     );
-    if (!mounted || selected == _category) return;
+    // Null means the dialog was closed. An empty string means all categories.
+    if (!mounted || selected == null) return;
     setState(() {
-      _category = selected;
+      _category = selected.isEmpty ? null : selected;
       _loadContent();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          Expanded(
-            child: RefreshIndicator(
-              color: VilioColors.primary,
-              onRefresh: _refresh,
-              child: FutureBuilder<HomeContent>(
-                future: _contentFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const _HomeLoadingState();
-                  }
-                  if (snapshot.hasError) {
-                    return _HomeErrorState(onRetry: () {
-                      setState(_loadContent);
-                    });
-                  }
-                  final content = snapshot.data ?? const HomeContent();
-                  final featured = content.featured != null &&
-                          _matchesSearch(content.featured!)
-                      ? content.featured
-                      : null;
-                  final popular = _searchBooks(content.popular);
-                  final newReleases = _searchBooks(content.newReleases);
-                  if (featured == null &&
-                      popular.isEmpty &&
-                      newReleases.isEmpty) {
-                    return _HomeEmptyState(
-                      hasSearch: _searchQuery.isNotEmpty,
-                      onClear: _clearFilters,
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                color: VilioColors.primary,
+                onRefresh: _refresh,
+                child: FutureBuilder<HomeContent>(
+                  future: _contentFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const _HomeLoadingState();
+                    }
+                    if (snapshot.hasError) {
+                      return _HomeErrorState(
+                        onRetry: () {
+                          setState(_loadContent);
+                        },
+                      );
+                    }
+                    final content = snapshot.data ?? const HomeContent();
+                    final featured =
+                        content.featured != null &&
+                            _matchesSearch(content.featured!)
+                        ? content.featured
+                        : null;
+                    final popular = _searchBooks(content.popular);
+                    final newReleases = _searchBooks(content.newReleases);
+                    if (featured == null &&
+                        popular.isEmpty &&
+                        newReleases.isEmpty) {
+                      return _HomeEmptyState(
+                        hasSearch: _searchQuery.isNotEmpty,
+                        onClear: _clearFilters,
+                      );
+                    }
+                    return _buildContent(
+                      featured: featured,
+                      popular: popular,
+                      newReleases: newReleases,
                     );
-                  }
-                  return _buildContent(
-                    featured: featured,
-                    popular: popular,
-                    newReleases: newReleases,
-                  );
-                },
+                  },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -153,176 +175,174 @@ class _HomeScreenState extends State<HomeScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            VilioSpacing.page,
-            VilioSpacing.sm,
-            VilioSpacing.page,
-            VilioSpacing.block,
-          ),
+          padding: const EdgeInsets.only(top: 8),
           sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              _HomeTopBar(
-                onNotificationsTap: () => ScaffoldMessenger.of(context)
-                    .showSnackBar(
-                      const SnackBar(
-                        content: Text('Notifications will be available soon.'),
+            delegate: SliverChildListDelegate(
+              <Widget>[
+                _HomeTopBar(
+                  onNotificationsTap: () => ScaffoldMessenger.of(context)
+                      .showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Notifications will be available soon.',
+                          ),
+                        ),
                       ),
-                    ),
-              ),
-              const SizedBox(height: VilioSpacing.block),
-              Text(
-                'Find your next great read.',
-                style: VilioTypography.textTheme.headlineLarge,
-              ),
-              const SizedBox(height: VilioSpacing.sm),
-              Text(
-                'Discover books worth spending time with.',
-                style: VilioTypography.textTheme.bodyLarge?.copyWith(
-                  color: VilioColors.textMuted,
                 ),
-              ),
-              const SizedBox(height: VilioSpacing.block),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: VilioSizes.touchTarget,
-                      child: TextField(
-                        controller: _searchController,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          hintText: 'Search books, authors...',
-                          prefixIcon: const Icon(Icons.search),
-                          filled: true,
-                          fillColor: VilioColors.surfaceMuted,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              VilioRadius.field,
+                const SizedBox(height: 28),
+                Text(
+                  'Find your next great read.',
+                  style: VilioTypography.textTheme.headlineLarge,
+                ),
+                const SizedBox(height: VilioSpacing.sm),
+                Text(
+                  'Discover books worth spending time with.',
+                  style: VilioTypography.textTheme.bodyLarge?.copyWith(
+                    fontSize: 15,
+                    color: VilioColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: VilioSizes.touchTarget,
+                        child: TextField(
+                          controller: _searchController,
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: 'Search books, authors...',
+                            prefixIcon: const Icon(Icons.search),
+                            filled: true,
+                            fillColor: VilioColors.surfaceMuted,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                VilioRadius.field,
+                              ),
+                              borderSide: BorderSide.none,
                             ),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              VilioRadius.field,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                VilioRadius.field,
+                              ),
+                              borderSide: BorderSide.none,
                             ),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: VilioSpacing.md,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: VilioSpacing.md,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: VilioSpacing.md),
-                  SizedBox(
-                    width: VilioSizes.touchTarget,
-                    height: VilioSizes.touchTarget,
-                    child: OutlinedButton(
-                      onPressed: _openCategoryFilter,
-                      style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        side: const BorderSide(color: VilioColors.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            VilioRadius.field,
+                    const SizedBox(width: VilioSpacing.md),
+                    SizedBox(
+                      width: VilioSizes.touchTarget,
+                      height: VilioSizes.touchTarget,
+                      child: IconButton(
+                        tooltip: 'Filter by category',
+                        onPressed: _openCategoryFilter,
+                        style: IconButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          side: const BorderSide(color: VilioColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              VilioRadius.field,
+                            ),
                           ),
                         ),
-                      ),
-                      child: Stack(
-                        children: [
-                          const Center(child: Icon(Icons.tune)),
-                          if (_category != null)
-                            Positioned(
-                              top: 8,
-                              right: 8,
-                              child: Container(
-                                width: 9,
-                                height: 9,
-                                decoration: const BoxDecoration(
-                                  color: VilioColors.primary,
-                                  shape: BoxShape.circle,
+                        icon: Stack(
+                          children: [
+                            const Center(child: Icon(Icons.tune)),
+                            if (_category != null)
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: Container(
+                                  width: 9,
+                                  height: 9,
+                                  decoration: const BoxDecoration(
+                                    color: VilioColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+                if (_category != null) ...[
+                  const SizedBox(height: VilioSpacing.lg),
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.only(left: VilioSpacing.xl),
+                    decoration: BoxDecoration(
+                      color: VilioColors.primarySoft,
+                      borderRadius: BorderRadius.circular(VilioRadius.control),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              text: 'Category: ',
+                              children: [
+                                TextSpan(
+                                  text: _category,
+                                  style: const TextStyle(
+                                    color: VilioColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _clearFilters,
+                          child: const Text('Clear'),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-              if (_category != null) ...[
-                const SizedBox(height: VilioSpacing.lg),
-                Container(
-                  height: VilioSizes.touchTarget,
-                  padding: const EdgeInsets.only(left: VilioSpacing.xl),
-                  decoration: BoxDecoration(
-                    color: VilioColors.primarySoft,
-                    borderRadius: BorderRadius.circular(VilioRadius.control),
+                if (featured != null) ...[
+                  SizedBox(height: _category == null ? 28 : 16),
+                  _FeaturedBookCard(
+                    book: featured,
+                    onTap: () => _openBook(featured),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            text: 'Category: ',
-                            children: [
-                              TextSpan(
-                                text: _category,
-                                style: const TextStyle(
-                                  color: VilioColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _clearFilters,
-                        child: const Text('Clear'),
-                      ),
-                    ],
+                ],
+                if (popular.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  _SectionHeading(
+                    title: 'Popular books',
+                    onSeeAll: () => context.go('/explore'),
                   ),
-                ),
-              ],
-              if (featured != null) ...[
-                SizedBox(
-                  height: _category == null
-                      ? VilioSpacing.block
-                      : VilioSpacing.lg,
-                ),
-                _FeaturedBookCard(
-                  book: featured,
-                  onTap: () => _openBook(featured),
-                ),
-              ],
-              if (popular.isNotEmpty) ...[
-                const SizedBox(height: VilioSpacing.block),
-                _SectionHeading(
-                  title: 'Popular books',
-                  onSeeAll: () => context.go('/explore'),
-                ),
-                const SizedBox(height: VilioSpacing.lg),
-                _PopularBookGrid(
-                  books: popular,
-                  onBookTap: _openBook,
-                ),
-              ],
-              if (newReleases.isNotEmpty) ...[
-                const SizedBox(height: VilioSpacing.block),
-                _SectionHeading(
-                  title: 'New releases',
-                  onSeeAll: () => context.go('/explore'),
-                ),
-                const SizedBox(height: VilioSpacing.lg),
-                _NewReleaseList(
-                  books: newReleases,
-                  onBookTap: _openBook,
-                ),
-              ],
-              const SizedBox(height: VilioSpacing.block),
-            ]),
+                  const SizedBox(height: 14),
+                  _PopularBookGrid(books: popular, onBookTap: _openBook),
+                ],
+                if (newReleases.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  _SectionHeading(
+                    title: 'New releases',
+                    onSeeAll: () => context.go('/explore'),
+                  ),
+                  const SizedBox(height: 14),
+                  _NewReleaseList(books: newReleases, onBookTap: _openBook),
+                ],
+                const SizedBox(height: 28),
+              ].map((child) {
+                // The new releases list scrolls to the screen edges.
+                if (child is _NewReleaseList) return child;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: child,
+                );
+              }).toList(),
+            ),
           ),
         ),
       ],
@@ -420,68 +440,59 @@ class _FeaturedBookCard extends StatelessWidget {
           _BookCover(book: book, width: 104, height: 152),
           const SizedBox(width: VilioSpacing.xxl),
           Expanded(
-            child: SizedBox(
-              height: 152,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: VilioSpacing.md,
-                      vertical: VilioSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: VilioColors.surface,
-                      borderRadius: BorderRadius.circular(VilioRadius.pill),
-                    ),
-                    child: Text(
-                      'Featured · ${book.category}',
-                      style: VilioTypography.textTheme.labelSmall?.copyWith(
-                        color: VilioColors.primary,
-                      ),
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
                   ),
-                  const SizedBox(height: VilioSpacing.sm),
-                  Text(
-                    book.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: VilioTypography.textTheme.titleMedium,
+                  decoration: BoxDecoration(
+                    color: VilioColors.surface,
+                    borderRadius: BorderRadius.circular(VilioRadius.pill),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    book.author,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: VilioTypography.textTheme.bodySmall,
-                  ),
-                  if (book.edition != null) ...[
-                    const SizedBox(height: VilioSpacing.sm),
-                    Text(
-                      book.edition!,
-                      style: VilioTypography.textTheme.labelSmall?.copyWith(
-                        color: VilioColors.textMuted,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 2),
-                  Text(
-                    book.priceLabel,
-                    style: VilioTypography.textTheme.titleSmall?.copyWith(
+                  child: Text(
+                    'Featured · ${book.category}',
+                    style: VilioTypography.textTheme.labelSmall?.copyWith(
                       color: VilioColors.primary,
                     ),
                   ),
-                  const Spacer(),
-                  SizedBox(
-                    width: double.infinity,
-                    height: VilioSizes.touchTarget,
-                    child: FilledButton(
-                      onPressed: onTap,
-                      child: const Text('View details'),
-                    ),
-                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  book.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: VilioTypography.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(book.author, style: _authorStyle),
+                if (book.edition != null) ...[
+                  const SizedBox(height: 8),
+                  Text(book.edition!, style: _authorStyle),
                 ],
-              ),
+                Text(
+                  book.priceLabel,
+                  style: VilioTypography.textTheme.titleSmall?.copyWith(
+                    color: VilioColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onTap,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      textStyle: VilioTypography.textTheme.labelMedium,
+                    ),
+                    child: const Text('View details'),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -503,10 +514,7 @@ class _SectionHeading extends StatelessWidget {
         Expanded(
           child: Text(title, style: VilioTypography.textTheme.titleMedium),
         ),
-        TextButton(
-          onPressed: onSeeAll,
-          child: const Text('See all'),
-        ),
+        TextButton(onPressed: onSeeAll, child: const Text('See all')),
       ],
     );
   }
@@ -518,22 +526,31 @@ class _PopularBookGrid extends StatelessWidget {
   final List<Book> books;
   final ValueChanged<Book> onBookTap;
 
+  Widget _tile(Book book) =>
+      _PopularBookTile(book: book, onTap: () => onBookTap(book));
+
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: books.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: VilioSpacing.lg,
-        mainAxisSpacing: VilioSpacing.lg,
-        mainAxisExtent: 312,
-      ),
-      itemBuilder: (context, index) {
-        final book = books[index];
-        return _PopularBookTile(book: book, onTap: () => onBookTap(book));
-      },
+    // Rows size themselves to their text, so larger fonts cannot overflow.
+    return Column(
+      children: [
+        for (var i = 0; i < books.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _tile(books[i])),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: i + 1 < books.length
+                      ? _tile(books[i + 1])
+                      : const SizedBox(),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -553,26 +570,22 @@ class _PopularBookTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _BookCover(book: book, width: double.infinity, height: 224),
-          const SizedBox(height: VilioSpacing.sm),
+          const SizedBox(height: 10),
           Text(
             book.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: VilioTypography.textTheme.labelLarge,
+            style: _titleStyle,
           ),
+          const SizedBox(height: 2),
           Text(
             book.author,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: VilioTypography.textTheme.bodySmall,
+            style: _authorStyle,
           ),
-          const SizedBox(height: VilioSpacing.xxs),
-          Text(
-            book.priceLabel,
-            style: VilioTypography.textTheme.labelLarge?.copyWith(
-              color: VilioColors.primary,
-            ),
-          ),
+          const SizedBox(height: 6),
+          Text(book.priceLabel, style: _priceStyle),
         ],
       ),
     );
@@ -587,69 +600,70 @@ class _NewReleaseList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 112,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: books.length,
-        separatorBuilder: (context, index) =>
-            const SizedBox(width: VilioSpacing.lg),
-        itemBuilder: (context, index) {
-          final book = books[index];
-          return SizedBox(
-            width: 280,
-            child: InkWell(
-              onTap: () => onBookTap(book),
-              borderRadius: BorderRadius.circular(VilioRadius.control),
-              child: Container(
-                padding: const EdgeInsets.all(VilioSpacing.md),
-                decoration: BoxDecoration(
-                  border: Border.all(color: VilioColors.border),
-                  borderRadius: BorderRadius.circular(VilioRadius.control),
-                ),
-                child: Row(
-                  children: [
-                    _BookCover(book: book, width: 64, height: 90),
-                    const SizedBox(width: VilioSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            book.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: VilioTypography.textTheme.labelLarge,
-                          ),
-                          Text(
-                            book.author,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: VilioTypography.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: VilioSpacing.xxs),
-                          Text(
-                            book.category,
-                            style: VilioTypography.textTheme.bodySmall,
-                          ),
-                          Text(
-                            book.priceLabel,
-                            style: VilioTypography.textTheme.labelLarge
-                                ?.copyWith(color: VilioColors.primary),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, book) in books.indexed)
+              Padding(
+                padding: EdgeInsets.only(left: index == 0 ? 0 : 12),
+                child: _card(book),
               ),
-            ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
+
+  Widget _card(Book book) => SizedBox(
+    width: 280,
+    child: InkWell(
+      onTap: () => onBookTap(book),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(color: VilioColors.border),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _BookCover(book: book, width: 64, height: 92),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 2),
+                  Text(
+                    book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: _titleStyle,
+                  ),
+                  Text(
+                    book.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _authorStyle,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(book.category, style: _authorStyle),
+                  const SizedBox(height: 4),
+                  Text(book.priceLabel, style: _priceStyle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _BookCover extends StatelessWidget {
@@ -691,25 +705,29 @@ class _BookCover extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  book.category,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground.withValues(alpha: 0.85),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                if (width > 64)
+                  Text(
+                    book.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                Text(
-                  book.shortTitle ?? book.title,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 13,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    book.shortTitle ?? book.title,
+                    overflow: TextOverflow.fade,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: width > 64 ? 13 : 10,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -717,9 +735,8 @@ class _BookCover extends StatelessWidget {
           : Image.network(
               book.coverUrl!,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Center(
-                child: Icon(Icons.menu_book, color: foreground),
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  Center(child: Icon(Icons.menu_book, color: foreground)),
             ),
     );
   }
@@ -736,101 +753,141 @@ class _CategoryFilterSheet extends StatefulWidget {
 
 class _CategoryFilterSheetState extends State<_CategoryFilterSheet> {
   late String? _draft = widget.selectedCategory;
+  Timer? _searchDebounce;
+  String _searchQuery = '';
+  List<String> _matchingCategories = const [];
+  bool _isSearching = false;
+
+  void _searchCategories(String query) {
+    _searchDebounce?.cancel();
+    setState(() {
+      _searchQuery = query;
+      _matchingCategories = const [];
+      _isSearching = query.trim().isNotEmpty;
+    });
+
+    if (query.trim().isEmpty) return;
+
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      final normalizedQuery = query.trim().toLowerCase();
+      setState(() {
+        _matchingCategories = homeCategories
+            .where((category) => category.toLowerCase().contains(normalizedQuery))
+            .toList();
+        _isSearching = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final categories = ['All categories', ...homeCategories];
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          VilioSpacing.page,
-          VilioSpacing.xxl,
-          VilioSpacing.page,
-          VilioSpacing.block,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Filter by category',
-                    style: VilioTypography.textTheme.titleLarge,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Filter by category',
+                  style: VilioTypography.textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                tooltip: 'Close',
+                style: IconButton.styleFrom(
+                  backgroundColor: VilioColors.surfaceMuted,
+                  fixedSize: const Size.square(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close),
-                ),
-              ],
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            autofocus: true,
+            onChanged: _searchCategories,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Search categories...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear category search',
+                      onPressed: () => _searchCategories(''),
+                      icon: const Icon(Icons.close),
+                    ),
+              filled: true,
+              fillColor: VilioColors.surfaceMuted,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(VilioRadius.field),
+                borderSide: BorderSide.none,
+              ),
             ),
-            const SizedBox(height: VilioSpacing.sm),
-            ...categories.map((category) {
-              final value = category == 'All categories' ? null : category;
-              final selected = value == _draft;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: VilioSpacing.xs),
-                child: InkWell(
-                  onTap: () => setState(() => _draft = value),
-                  borderRadius: BorderRadius.circular(VilioRadius.control),
-                  child: Container(
-                    height: VilioSizes.touchTarget,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: VilioSpacing.xl,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? VilioColors.primarySoft
-                          : VilioColors.surface,
-                      border: Border.all(
-                        color: selected
-                            ? VilioColors.primary
-                            : VilioColors.border,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        VilioRadius.control,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(category)),
-                        Icon(
-                          selected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
-                          color: selected
-                              ? VilioColors.primary
-                              : VilioColors.border,
-                        ),
-                      ],
-                    ),
-                  ),
+          ),
+          const SizedBox(height: 12),
+          if (_isSearching)
+            const LinearProgressIndicator()
+          else if (_searchQuery.trim().isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('Type a category name to see matching categories.'),
+            )
+          else if (_matchingCategories.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('No matching categories found.'),
+            )
+          else
+            for (final category in _matchingCategories)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: VilioRadioButton(
+                  label: category,
+                  selected: _draft == category,
+                  onTap: () => setState(() => _draft = category),
                 ),
-              );
-            }),
-            const SizedBox(height: VilioSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => setState(() => _draft = null),
-                    child: const Text('Reset'),
-                  ),
+              ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() {
+                    _draft = null;
+                    _searchQuery = '';
+                    _matchingCategories = const [];
+                    _searchDebounce?.cancel();
+                    _isSearching = false;
+                  }),
+                  child: const Text('Reset'),
                 ),
-                const SizedBox(width: VilioSpacing.md),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, _draft),
-                    child: const Text('Show books'),
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context, _draft ?? ''),
+                  child: const Text('Show books'),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -854,11 +911,15 @@ class _HomeLoadingState extends StatelessWidget {
         const SizedBox(height: VilioSpacing.block),
         const _SkeletonBlock(width: double.infinity, height: 180),
         const SizedBox(height: VilioSpacing.block),
-        Row(
-          children: const [
-            Expanded(child: _SkeletonBlock(width: double.infinity, height: 220)),
+        const Row(
+          children: [
+            Expanded(
+              child: _SkeletonBlock(width: double.infinity, height: 220),
+            ),
             SizedBox(width: VilioSpacing.lg),
-            Expanded(child: _SkeletonBlock(width: double.infinity, height: 220)),
+            Expanded(
+              child: _SkeletonBlock(width: double.infinity, height: 220),
+            ),
           ],
         ),
       ],
@@ -898,7 +959,11 @@ class _HomeEmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(VilioSpacing.page),
       children: [
         const SizedBox(height: 120),
-        const Icon(Icons.menu_book_outlined, size: 44, color: VilioColors.textMuted),
+        const Icon(
+          Icons.menu_book_outlined,
+          size: 44,
+          color: VilioColors.textMuted,
+        ),
         const SizedBox(height: VilioSpacing.lg),
         Text(
           hasSearch ? 'No books found' : 'No books available yet',
@@ -934,7 +999,11 @@ class _HomeErrorState extends StatelessWidget {
       padding: const EdgeInsets.all(VilioSpacing.page),
       children: [
         const SizedBox(height: 120),
-        const Icon(Icons.cloud_off_outlined, size: 44, color: VilioColors.textMuted),
+        const Icon(
+          Icons.cloud_off_outlined,
+          size: 44,
+          color: VilioColors.textMuted,
+        ),
         const SizedBox(height: VilioSpacing.lg),
         Text(
           'Could not load books',
