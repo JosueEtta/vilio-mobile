@@ -72,7 +72,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _onSearchChanged() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 250), () {
-      if (mounted) setState(() => _query = _searchController.text.trim().toLowerCase());
+      if (mounted)
+        setState(() => _query = _searchController.text.trim().toLowerCase());
     });
   }
 
@@ -84,11 +85,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
     ];
     final seen = <String>{};
     final result = all.where((book) => seen.add(book.id)).where((book) {
-      final matchesQuery = _query.isEmpty ||
+      final matchesQuery =
+          _query.isEmpty ||
           book.title.toLowerCase().contains(_query) ||
           book.author.toLowerCase().contains(_query) ||
           book.category.toLowerCase().contains(_query);
-      final matchesCategory = _filters.categories.isEmpty ||
+      final matchesCategory =
+          _filters.categories.isEmpty ||
           _filters.categories.contains(book.category);
       final matchesPrice = switch (_filters.price) {
         _PriceFilter.all => true,
@@ -102,9 +105,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
       case _SortOption.recommended:
         break;
       case _SortOption.title:
-        result.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        result.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
       case _SortOption.author:
-        result.sort((a, b) => a.author.toLowerCase().compareTo(b.author.toLowerCase()));
+        result.sort(
+          (a, b) => a.author.toLowerCase().compareTo(b.author.toLowerCase()),
+        );
       case _SortOption.priceLow:
         result.sort((a, b) => a.priceFcfa.compareTo(b.priceFcfa));
       case _SortOption.priceHigh:
@@ -119,7 +126,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
       isScrollControlled: true,
       backgroundColor: VilioColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(VilioRadius.sheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(VilioRadius.sheet),
+        ),
       ),
       builder: (_) => _FilterSheet(categories: categories, initial: _filters),
     );
@@ -131,7 +140,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
       context: context,
       backgroundColor: VilioColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(VilioRadius.sheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(VilioRadius.sheet),
+        ),
       ),
       builder: (_) => _SortSheet(selected: _sort),
     );
@@ -156,13 +167,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
         future: _content,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: VilioLoadingIndicator(message: 'Loading books'));
+            return const Center(
+              child: VilioLoadingIndicator(message: 'Loading books'),
+            );
           }
           if (snapshot.hasError) {
             return VilioErrorState(
               title: 'Could not load books',
               message: 'Please check your connection and try again.',
-              onRetry: () => setState(() => _content = widget.repository.fetchHome()),
+              onRetry: () =>
+                  setState(() => _content = widget.repository.fetchHome()),
             );
           }
 
@@ -179,7 +193,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Explore', style: VilioTypography.textTheme.headlineLarge),
+                      Text(
+                        'Explore',
+                        style: VilioTypography.textTheme.headlineLarge,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'Find books that match your interests.',
@@ -208,11 +225,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           filled: true,
                           fillColor: VilioColors.surfaceMuted,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(VilioRadius.field),
+                            borderRadius: BorderRadius.circular(
+                              VilioRadius.field,
+                            ),
                             borderSide: BorderSide.none,
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(VilioRadius.field),
+                            borderRadius: BorderRadius.circular(
+                              VilioRadius.field,
+                            ),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -224,7 +245,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () => _showFilters(categories),
                               icon: const Icon(Icons.tune),
-                              label: Text(_filters.active ? 'Filters applied' : 'Filter'),
+                              label: Text(
+                                _filters.active ? 'Filters applied' : 'Filter',
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -244,24 +267,30 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: categories.length + 1,
-                            separatorBuilder: (_, __) => const SizedBox(width: 8),
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 8),
                             itemBuilder: (context, index) {
                               if (index == 0) {
                                 return VilioCategoryChip(
                                   label: 'All',
                                   selected: _filters.categories.isEmpty,
                                   onTap: () => setState(() {
-                                    _filters = _ExploreFilters(price: _filters.price);
+                                    _filters = _ExploreFilters(
+                                      price: _filters.price,
+                                    );
                                   }),
                                 );
                               }
                               final category = categories[index - 1];
                               return VilioCategoryChip(
                                 label: category,
-                                selected: _filters.categories.contains(category),
+                                selected: _filters.categories.contains(
+                                  category,
+                                ),
                                 onTap: () => setState(() {
                                   final selected = {..._filters.categories};
-                                  if (!selected.add(category)) selected.remove(category);
+                                  if (!selected.add(category))
+                                    selected.remove(category);
                                   _filters = _ExploreFilters(
                                     categories: selected,
                                     price: _filters.price,
@@ -272,16 +301,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ),
                         ),
                       ],
-                      if (_filters.active || _sort != _SortOption.recommended) ...[
+                      if (_filters.active ||
+                          _sort != _SortOption.recommended) ...[
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
                           children: [
                             if (_filters.price != _PriceFilter.all)
-                              Chip(label: Text(_filters.price == _PriceFilter.free ? 'Free' : 'Paid')),
+                              Chip(
+                                label: Text(
+                                  _filters.price == _PriceFilter.free
+                                      ? 'Free'
+                                      : 'Paid',
+                                ),
+                              ),
                             if (_sort != _SortOption.recommended)
                               Chip(label: Text(_sort.label)),
-                            TextButton(onPressed: _clearAll, child: const Text('Clear all')),
+                            TextButton(
+                              onPressed: _clearAll,
+                              child: const Text('Clear all'),
+                            ),
                           ],
                         ),
                       ],
@@ -289,10 +328,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text('Books', style: VilioTypography.textTheme.titleLarge),
+                            child: Text(
+                              'Books',
+                              style: VilioTypography.textTheme.titleLarge,
+                            ),
                           ),
                           Text(
-                            books.length.toString() + (books.length == 1 ? ' book' : ' books'),
+                            books.length.toString() +
+                                (books.length == 1 ? ' book' : ' books'),
                             style: VilioTypography.textTheme.bodySmall,
                           ),
                         ],
@@ -316,12 +359,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                   sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 18,
-                      childAspectRatio: 0.57,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 18,
+                          childAspectRatio: 0.57,
+                        ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => _BookTile(book: books[index]),
                       childCount: books.length,
@@ -373,7 +417,11 @@ class _BookTile extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: book.coverUrl == null
                 ? const Center(
-                    child: Icon(Icons.menu_book_outlined, size: 48, color: VilioColors.primary),
+                    child: Icon(
+                      Icons.menu_book_outlined,
+                      size: 48,
+                      color: VilioColors.primary,
+                    ),
                   )
                 : Image.network(
                     book.coverUrl!,
@@ -401,7 +449,9 @@ class _BookTile extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           book.priceLabel,
-          style: VilioTypography.textTheme.labelMedium?.copyWith(color: VilioColors.primary),
+          style: VilioTypography.textTheme.labelMedium?.copyWith(
+            color: VilioColors.primary,
+          ),
         ),
       ],
     );
@@ -432,7 +482,12 @@ class _FilterSheetState extends State<_FilterSheet> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Filters', style: VilioTypography.textTheme.titleLarge)),
+                Expanded(
+                  child: Text(
+                    'Filters',
+                    style: VilioTypography.textTheme.titleLarge,
+                  ),
+                ),
                 TextButton(
                   onPressed: () => setState(() {
                     _categories = {};
@@ -472,7 +527,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                     label: category,
                     selected: _categories.contains(category),
                     onTap: () => setState(() {
-                      if (!_categories.add(category)) _categories.remove(category);
+                      if (!_categories.add(category))
+                        _categories.remove(category);
                     }),
                   ),
               ],
