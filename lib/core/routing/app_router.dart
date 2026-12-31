@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/authentication/data/auth_repository.dart';
 import '../../features/home/screens/home_screen.dart';
+import '../../features/explore/screens/explore_screen.dart';
 import '../../features/authentication/data/mock_auth_repository.dart';
 import '../../features/authentication/screens/email_verification_screen.dart';
 import '../../features/authentication/screens/forgot_password_screen.dart';
@@ -91,8 +92,7 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.explore,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Explore'),
+                builder: (context, state) => ExploreScreen(),
                 routes: [
                   GoRoute(
                     path: AppRoutes.bookDetails,
