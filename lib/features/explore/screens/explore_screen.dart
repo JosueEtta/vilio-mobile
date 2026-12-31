@@ -161,6 +161,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Explore')),
     body: SafeArea(
       bottom: false,
       child: FutureBuilder<HomeContent>(
@@ -559,24 +560,26 @@ class _SortSheet extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     child: Padding(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Sort books', style: VilioTypography.textTheme.titleLarge),
-          const SizedBox(height: 12),
-          for (final option in _SortOption.values)
-            RadioListTile<_SortOption>(
-              contentPadding: EdgeInsets.zero,
-              title: Text(option.label),
-              value: option,
-              groupValue: selected,
-              activeColor: VilioColors.primary,
-              onChanged: (value) {
-                if (value != null) Navigator.pop(context, value);
-              },
-            ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sort books', style: VilioTypography.textTheme.titleLarge),
+            const SizedBox(height: 12),
+            for (final option in _SortOption.values)
+              RadioListTile<_SortOption>(
+                contentPadding: EdgeInsets.zero,
+                title: Text(option.label),
+                value: option,
+                groupValue: selected,
+                activeColor: VilioColors.primary,
+                onChanged: (value) {
+                  if (value != null) Navigator.pop(context, value);
+                },
+              ),
+          ],
+        ),
       ),
     ),
   );
