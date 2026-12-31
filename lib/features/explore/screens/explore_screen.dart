@@ -72,8 +72,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _onSearchChanged() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 250), () {
-      if (mounted)
+      if (mounted) {
         setState(() => _query = _searchController.text.trim().toLowerCase());
+      }
     });
   }
 
@@ -195,11 +196,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Explore',
-                        style: VilioTypography.textTheme.headlineLarge,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
                         'Find books that match your interests.',
                         style: VilioTypography.textTheme.bodyMedium?.copyWith(
                           color: VilioColors.textMuted,
@@ -268,7 +264,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: categories.length + 1,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 8),
                             itemBuilder: (context, index) {
                               if (index == 0) {
@@ -290,8 +286,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ),
                                 onTap: () => setState(() {
                                   final selected = {..._filters.categories};
-                                  if (!selected.add(category))
+                                  if (!selected.add(category)) {
                                     selected.remove(category);
+                                  }
                                   _filters = _ExploreFilters(
                                     categories: selected,
                                     price: _filters.price,
@@ -427,7 +424,7 @@ class _BookTile extends StatelessWidget {
                 : Image.network(
                     book.coverUrl!,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Center(
+                    errorBuilder: (_, _, _) => const Center(
                       child: Icon(Icons.menu_book_outlined, size: 42),
                     ),
                   ),
@@ -528,8 +525,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                     label: category,
                     selected: _categories.contains(category),
                     onTap: () => setState(() {
-                      if (!_categories.add(category))
+                      if (!_categories.add(category)) {
                         _categories.remove(category);
+                      }
                     }),
                   ),
               ],
@@ -567,17 +565,26 @@ class _SortSheet extends StatelessWidget {
           children: [
             Text('Sort books', style: VilioTypography.textTheme.titleLarge),
             const SizedBox(height: 12),
-            for (final option in _SortOption.values)
-              RadioListTile<_SortOption>(
-                contentPadding: EdgeInsets.zero,
-                title: Text(option.label),
-                value: option,
-                groupValue: selected,
-                activeColor: VilioColors.primary,
-                onChanged: (value) {
-                  if (value != null) Navigator.pop(context, value);
-                },
+            RadioGroup<_SortOption>(
+              groupValue: selected,
+              onChanged: (value) {
+                if (value != null) {
+                  Navigator.pop(context, value);
+                }
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final option in _SortOption.values)
+                    RadioListTile<_SortOption>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(option.label),
+                      value: option,
+                      activeColor: VilioColors.primary,
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
